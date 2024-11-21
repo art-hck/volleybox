@@ -1,0 +1,115 @@
+<mat-sidenav-container>
+  <mat-sidenav-content class="app-default-scrollbar">
+    <h1 class="mat-display-large" style="text-align: center;">Абонементы</h1>
+
+    <mat-tab-group class="app-if-mobile">
+      @for (price of allPrices; track $index) {
+        <mat-tab style="min-width: 70px">
+          <ng-template mat-tab-label>
+            <mat-icon>{{ price.icon }}</mat-icon>
+          </ng-template>
+          <ng-container *ngTemplateOutlet="card; context: {price: price, i:$index}"/>
+        </mat-tab>
+      }
+    </mat-tab-group>
+    <div class="app-if-desktop">
+      <div class="app-flex" style="gap: 15px; justify-content: center">
+        @for (price of prices; track $index) {
+          <ng-container *ngTemplateOutlet="card; context: {price: price, i:$index}"/>
+        }
+      </div>
+      <h2 class="mat-display-small app-text-center">Специальные занятия</h2>
+      <div class="app-flex" style="gap: 15px; justify-content: center">
+        @for (price of pricesExtended; track $index) {
+          <ng-container *ngTemplateOutlet="card; context: {price: price, i:$index}"/>
+        }
+      </div>
+      <br/>
+    </div>
+
+  </mat-sidenav-content>
+</mat-sidenav-container>
+
+
+<ng-template #card let-price="price">
+  <mat-card appearance="outlined" [class.big]="price.popular">
+    <mat-card-header style="justify-content: center">
+      <mat-card-title class="">
+        <span>
+          {{ price.title }}
+          @if (price.popular) {
+            <span style="opacity: .5; font-size: 14px; vertical-align: middle">(популярный)</span>
+          }
+        </span>
+      </mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="mat-display-medium" style="text-align: center; margin: 10px 0">
+        {{ firstTime.value && price.firstPrice || price.price }} ₽
+        @if (price.oldPrice) {
+          <s class="mat-title-large" style="opacity: .5">{{ price.oldPrice }} ₽</s>
+        }
+        @if (firstTime.value && price.firstPrice) {
+          <s class="mat-title-large" style="opacity: .5">{{ price.price }} ₽</s>
+        }
+      </div>
+    </mat-card-content>
+    <mat-list>
+      <mat-list-item>
+        <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+        <span matListItemTitle [ngPlural]="+price.count">{{ price.count }}
+          <ng-template ngPluralCase="one">тренировка</ng-template>
+          <ng-template ngPluralCase="few">тренировки</ng-template>
+          <ng-template ngPluralCase="other">тренировок</ng-template>
+        </span>
+
+      </mat-list-item>
+      <mat-list-item>
+        <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+        <span matListItemTitle>Действует <span class="app-bold">45 дней</span></span>
+      </mat-list-item>
+      <mat-list-item>
+        <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+        <span matListItemTitle>До 14 человек на тренировке</span>
+      </mat-list-item>
+      <mat-list-item>
+        <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+        <span matListItemTitle>Заморозка до 7 дней</span>
+      </mat-list-item>
+      <mat-list-item>
+        <mat-icon matListItemIcon style="opacity: .3">remove_circle_outline</mat-icon>
+        <span matListItemTitle style="opacity: .3">Перепродажи запрещены</span>
+      </mat-list-item>
+      <mat-list-item>
+        <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+        <span matListItemTitle>Бесплатная отмена за 10 часов</span>
+      </mat-list-item>
+      <mat-list-item>
+        <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+        <span matListItemTitle>Цена за одну тренировку 1000р</span>
+      </mat-list-item>
+      <mat-list-item>
+        <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+        <span matListItemTitle>Продолжительность 2 часа</span>
+      </mat-list-item>
+      @if (price.firstPrice) {
+        <mat-list-item>
+          <mat-icon matListItemIcon>check_circle_outline</mat-icon>
+          <span matListItemTitle>
+            Первая тренировка
+          </span>
+          <mat-slide-toggle matListItemMeta [formControl]="firstTime">
+          </mat-slide-toggle>
+        </mat-list-item>
+      }
+    </mat-list>
+    <div style="flex:1"></div>
+    <mat-card-actions style="justify-content: center">
+      <div style="margin: 10px; flex: 1">
+        @let loading = (loading$ | async)?.get(price.id);
+        <button mat-flat-button style="width: 100%;" [disabled]="loading" (click)="buy(price.id)">
+          {{loading ? 'Загрузка...' : 'Купить'}}</button>
+      </div>
+    </mat-card-actions>
+  </mat-card>
+</ng-template>

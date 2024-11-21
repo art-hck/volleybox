@@ -1,0 +1,91 @@
+:root body {
+  --sys-background: #f7f9ff;
+  --sys-on-background: #181c20;
+  --sys-surface: #f7f9ff;
+  --sys-surface-dim: #d8dae0;
+  --sys-surface-bright: #f7f9ff;
+  --sys-surface-container-lowest: #ffffff;
+  --sys-surface-container-low: #f2f5fa;
+  --sys-surface-container: #eceef3;
+  --sys-surface-container-high: #e6e8ee;
+  --sys-surface-container-highest: #e0e2e8;
+  --sys-on-surface: #181c20;
+  --sys-surface-variant: #dee3eb;
+  --sys-on-surface-variant: #42474e;
+  --sys-inverse-surface: #2d3135;
+  --sys-inverse-on-surface: #eff1f6;
+  --sys-outline: #72787e;
+  --sys-outline-variant: #c2c7ce;
+  --sys-shadow: #000000;
+  --sys-scrim: #000000;
+  --sys-surface-tint: #2c638b;
+  --sys-primary: #2c638b;
+  --sys-on-primary: #ffffff;
+  --sys-primary-container: #cce5ff;
+  --sys-on-primary-container: #064b72;
+  --sys-inverse-primary: #99ccf9;
+  --sys-secondary: #2d638b;
+  --sys-on-secondary: #ffffff;
+  --sys-secondary-container: #cde5ff;
+  --sys-on-secondary-container: #084b72;
+  --sys-tertiary: #6b538c;
+  --sys-on-tertiary: #ffffff;
+  --sys-tertiary-container: #eddcff;
+  --sys-on-tertiary-container: #533c72;
+  --sys-error: #de3730; // #904a43
+  --sys-on-error: #ffffff;
+  --sys-error-container: #ffdad5;
+  --sys-on-error-container: #73342d;
+  --sys-neutral: #74777c;
+  --sys-neutral-variant: #72787f;
+  --sys-primary-fixed: #cce5ff;
+  --sys-primary-fixed-dim: #99ccf9;
+  --sys-on-primary-fixed: #001d31;
+  --sys-on-primary-fixed-variant: #064b72;
+  --sys-secondary-fixed: #cde5ff;
+  --sys-secondary-fixed-dim: #99ccfa;
+  --sys-on-secondary-fixed: #001d32;
+  --sys-on-secondary-fixed-variant: #084b72;
+  --sys-tertiary-fixed: #eddcff;
+  --sys-tertiary-fixed-dim: #d7bafb;
+  --sys-on-tertiary-fixed: #260e44;
+  --sys-on-tertiary-fixed-variant: #533c72;
+  --sys-inverse-secondary: #99ccfa;
+  --sys-inverse-tertiary: #d7bafb;
+  --sys-inverse-error: #ffb4ab;
+  --sys-error-fixed: #ffdad5;
+  --sys-error-fixed-dim: #ffb4ab;
+  --sys-on-error-fixed: #3b0907;
+  --sys-on-error-fixed-variant: #73342d;
+
+  --app-banner-blackout-opacity: .4;
+  --app-banner-blackout: rgba(0, 0, 0, var(--app-banner-blackout-opacity));
+  --app-white-fixed: #fff;
+  --app-scrollbar-color: var(--sys-surface-container-highest);
+  --app-scrollbar-color-hover: var(--sys-surface-dim);
+  --app-scrollbar-color-active: var(--sys-outline);
+  --app-scrollbar-background: var(--sys-surface);
+  --app-schedule-card-shadow: #e0e2e8;
+
+  --mat-sidenav-container-shape: 0; // Скуглённые углы у sidebar
+  --mat-sidenav-scrim-color: rgba(51, 47, 55, 0.7); // sidebar backdrop
+
+  /* App dimensions */
+  //--app-full-height: calc(100vh - var(--app-toolbar-height));
+  --mat-badge-legacy-container-size: unset;
+  --mat-badge-legacy-large-size-container-size: unset;
+  --mat-badge-large-size-container-size: 24px;
+  --mat-badge-large-size-text-size: 1em;
+  --mat-dialog-container-max-width: unset;
+  --mat-expansion-header-collapsed-state-height: 42px;
+  --mat-expansion-header-expanded-state-height: 42px;
+  --mdc-dialog-container-shape: 8px;
+
+
+  --app-toolbar-height: var(--mat-toolbar-mobile-height);
+  @media screen and (min-width: 600px) {
+    --app-toolbar-height: var(--mat-toolbar-standard-height);
+  }
+
+
+}

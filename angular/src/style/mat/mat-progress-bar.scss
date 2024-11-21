@@ -1,0 +1,15 @@
+mat-progress-bar.app-primary {
+  position: absolute;
+  z-index: 2;
+  transition: opacity 200ms;
+  transition-delay: 250ms;
+  --mdc-linear-progress-active-indicator-color: var(--app-white-fixed);
+  --mdc-linear-progress-track-color: transperent;
+  --mdc-linear-progress-track-height: 2px;
+  --mdc-linear-progress-active-indicator-height: 2px;
+
+  &.complete {
+    opacity: 0;
+  }
+}
+

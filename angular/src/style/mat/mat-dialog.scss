@@ -1,0 +1,73 @@
+@use '../../../node_modules/@angular/material/index' as mat;
+
+.app-responsive-backdrop {
+  background: var(--mat-sidenav-scrim-color);
+  &-no-transition {
+    transition: none;
+  }
+}
+
+.app-responsive-modal {
+  --mdc-dialog-container-shape: 8px;
+
+  mat-toolbar {
+    --mat-toolbar-container-background-color: var(--sys-surface-container);
+    gap: 10px;
+    .mat-mdc-button.active .mat-mdc-button-persistent-ripple::before {
+      opacity: var(--mat-text-button-pressed-state-layer-opacity);
+    }
+  }
+
+  &-container {
+    padding: 0 16px;
+    box-sizing: border-box;
+    max-height: calc(90vh - var(--app-toolbar-height));
+    color: var(--mat-sidenav-content-text-color, var(--mat-app-on-background));
+    overflow: auto;
+  }
+
+  & &-back {
+    display: none;
+  }
+
+  &-footer {
+    display: flex;
+    padding: 1em 16px;
+
+    margin: 0 -16px;
+    background: var(--sys-surface);
+    border-top: 1px var(--sys-surface-container-highest) solid;
+    gap: 15px;
+    position: sticky;
+    flex-wrap: wrap;
+    bottom: 0
+  }
+
+
+}
+
+@media screen and (max-width: 600px) {
+  .app-responsive-backdrop {
+    display: none;
+  }
+
+  .app-responsive-modal {
+    max-width: unset !important;
+    max-height: unset !important;
+    width: 100% !important;
+    height: 100% !important;
+    --mdc-dialog-container-shape: 0;
+
+    &-container {
+      max-height: calc(100% - var(--app-toolbar-height));
+    }
+
+    & &-close {
+      display: none;
+    }
+
+    & &-back {
+      display: block;
+    }
+  }
+}

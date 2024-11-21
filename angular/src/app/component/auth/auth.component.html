@@ -1,0 +1,100 @@
+@let step = step$ | async ;
+<ng-template appOpenMatDialogFromTemplate width="320px" (close)="cancel()">
+  <mat-toolbar>
+    <button mat-icon-button [class.app-responsive-modal-back]="step !== 'code'" (click)="step === 'code' ? step$.next('phone') : cancel()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div>
+      <div class="mat-title-medium">
+        <span>{{ step === 'code' ? 'Введите код из смс' : 'Введите номер телефона' }}</span>
+      </div>
+    </div>
+
+    <div class="app-flex-grow"></div>
+    <button mat-icon-button class="app-responsive-modal-close" (click)="cancel()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="app-responsive-modal-container">
+    <form [formGroup]="form" (ngSubmit)="sendCode()" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+      @if (step === 'phone') {
+        <br/>
+        <div class="mat-body-medium">Пройдите авторизацию для записи на тренировки</div>
+        <br/>
+        <!-- phone -->
+        <div class="app-flex">
+          <mat-form-field appearance="outline" class="app-flex-grow">
+            <span matTextPrefix class="app-neutral-color">+7&nbsp;</span>
+            <app-phone-control #phoneInput formControlName="phone"></app-phone-control>
+            <mat-icon matSuffix>phone</mat-icon>
+            <mat-hint>На указанный номер мы отправим СМС с кодом</mat-hint>
+            @for (error of (form.controls.phone.errors | objectKeys); track error) {
+              <mat-error>
+                <ng-container *ngTemplateOutlet="errors; context: {error: error, defaultText: 'Неверный номер телефона'} "/>
+              </mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        <br/>
+        <br/>
+        <div class="app-responsive-modal-footer app-justify-content-center">
+          <button style="--mdc-filled-button-container-shape: 6px" class="app-flex-grow" mat-flat-button [disabled]="!rules.checked">Войти</button>
+          <mat-checkbox style="flex: 1 0 100%" checked #rules>
+            <span class="mat-body-small">
+              Согласен c <a routerLink="/" target="_blank">правилами</a>. Даю согласие на обработку персональных данных
+            </span>
+          </mat-checkbox>
+        </div>
+      } @else {
+        <br/>
+        <br/>
+        <!-- code -->
+        <app-code-control formControlName="code"></app-code-control>
+        <div [style.height.px]="20">
+          @for (error of (form.controls.code.errors | objectKeys); track $index) {
+            <mat-error class="mat-body-small">
+              <ng-container *ngTemplateOutlet="errors; context: {error} "/>
+            </mat-error>
+          }
+        </div>
+        <br/>
+
+        <div class="app-responsive-modal-footer app-flex app-justify-content-center">
+          @let timer = timer$ | async ;
+          @if (timer) {
+            @if (timer === '00:00') {
+              <button style="--mdc-filled-button-container-shape: 6px" class="app-flex-grow" mat-flat-button>
+                Запросить код повторно
+              </button>
+            } @else {
+              <span class="mat-body-small app-neutral-color">Запросить новый код через {{ timer }}</span>
+            }
+          }
+        </div>
+      }
+    </form>
+
+  </div>
+</ng-template>
+
+
+<ng-template #errors let-error="error" let-defaultText="defaultText">
+  @switch (error) {
+    @case ('invalidCode') {
+      <span>Неверный код, попробуйте еще раз.</span>
+    }
+    @case ('expiredCode') {
+      <span>Действие кода истекло, запросите новый.</span>
+    }
+    @case ('tooManyRequests') {
+      <span>Превышено количество попыток. Попробуйте позднее.</span>
+    }
+    @default {
+      <span>{{ defaultText }}</span>
+    }
+  }
+</ng-template>
+
+

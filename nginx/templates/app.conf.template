@@ -1,0 +1,68 @@
+upstream ssr-upstream {
+    server ssr:4000;
+}
+
+upstream nest-upstream {
+    server nest:3000;
+}
+
+server {
+  listen ${NGINX_HTTP_PORT};
+  server_name ${NGINX_SERVER_NAME};
+
+  # Redirect to HTTPS
+  location / {
+    return 301 https://$host$request_uri;
+  }
+
+  # let's Encrypt Acme challenge (verification)
+  location /.well-known {
+    resolver 127.0.0.11 valid=30s;
+    set $upstream_certbot certbot;
+    proxy_pass http://$upstream_certbot;
+  }
+}
+
+server {
+  listen ${NGINX_HTTPS_PORT}${NGINX_LISTEN_SUFFIX};
+  http2  on;
+  server_name ${NGINX_SERVER_NAME};
+
+  include ssl*.conf;
+
+  gzip on;
+  gzip_types      text/plain application/javascript text/css;
+  gzip_min_length 1000;
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location ~* \.(?:ico|css|svg|js|gif|jpe?g|png)$ {
+    expires 30d;
+    add_header Vary Accept-Encoding;
+    access_log off;
+  }
+
+  location / {
+    try_files $uri $uri/ @node;
+  }
+
+  location /api {
+    proxy_pass http://nest-upstream;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_cache_bypass $http_upgrade;
+  }
+
+  # Проксирование запросов на Node.js сервер
+  location @node {
+    proxy_pass http://ssr-upstream;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_cache_bypass $http_upgrade;
+  }
+}

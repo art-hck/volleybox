@@ -1,0 +1,37 @@
+:host {
+  input {
+    border: none;
+    background: none;
+    padding: 0;
+    outline: none;
+    font: inherit;
+    color: currentcolor;
+    box-sizing: border-box;
+
+    &:first-of-type:not(.ng-empty) {
+      &::-webkit-input-placeholder,
+      & ~ input::-webkit-input-placeholder,
+      &.ng-invalid ~ span,
+      & ~ .ng-invalid ~ span {
+        opacity: 0;
+      }
+    }
+  }
+
+  input::-webkit-input-placeholder, span {
+    transition: opacity 500ms;
+    color: var(--sys-neutral);
+  }
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}

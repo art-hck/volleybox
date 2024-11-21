@@ -1,0 +1,5 @@
+*.conf
+*.template
+/certbot/
+
+!app.conf.template

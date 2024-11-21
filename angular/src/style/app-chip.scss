@@ -1,0 +1,53 @@
+.app-chip {
+  --mdc-icon-button-state-layer-size: 24px;
+  --mdc-icon-button-icon-size: 16px;
+  --mat-icon-button-touch-target-display: none;
+  background: var(--sys-surface-container-highest);
+  color: var(--sys-on-surface);
+  display: flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 30px;
+  border: 1px transparent solid;
+  box-sizing: border-box;
+  user-select: none;
+  animation: show-chip 300ms normal ease-in;
+
+  &-secondary {
+    cursor: pointer;
+    background: transparent;
+    animation: none;
+
+    &:hover {
+      border: 1px var(--sys-surface-dim) solid;
+    }
+  }
+
+  span {
+    padding: 0 2px;
+  }
+
+  button {
+    margin-right: -8px;
+
+    mat-icon {
+      --app-icon-size: var(--mdc-icon-button-icon-size);
+      //width: var(--mdc-icon-button-icon-size);
+      //height: var(--mdc-icon-button-icon-size);
+      //font-size: var(--mdc-icon-button-icon-size);
+    }
+  }
+
+  @keyframes show-chip {
+    0% {
+      transform: scale(0);
+    }
+    70% {
+      transform: scale(1.1);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+

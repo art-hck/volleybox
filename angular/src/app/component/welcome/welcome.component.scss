@@ -1,0 +1,33 @@
+.app-welcome-stepper ::ng-deep {
+  .mat-step-header {
+    pointer-events: none;
+  }
+  .mat-step-label {
+    min-width: 0;
+  }
+
+  .mat-horizontal-content-container {
+    padding: 0;
+  }
+  .mat-step-icon .mat-icon {
+    --app-icon-default-size: 16px;
+  }
+
+  .mat-horizontal-stepper-header:first-of-type {
+    padding-left: 0;
+  }
+
+  .mat-horizontal-stepper-header:last-of-type {
+    padding-right: 0;
+  }
+}
+//flex-direction: column; --mdc-text-button-container-shape: 6px; height: 100%;
+.app-responsive-modal-container {
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  @media screen and (max-width: 600px) {
+    max-height: 100%;
+    height: 100%;
+  }
+}

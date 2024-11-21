@@ -1,0 +1,21 @@
+.app-rate {
+  flex-direction: row-reverse;
+  justify-content: center;
+
+  mat-icon:not(.hover) {
+    display: none;
+  }
+
+  button:hover,
+  button:hover ~ button,
+  button.active,
+  button.active ~ button {
+    mat-icon:not(.hover) {
+      display: inline-block;
+    }
+
+    mat-icon.hover {
+      display: none;
+    }
+  }
+}

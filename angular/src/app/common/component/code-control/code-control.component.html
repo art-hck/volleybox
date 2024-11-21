@@ -1,0 +1,17 @@
+<form [formGroup]="form">
+  <div class="app-code-control" cdkTrapFocus [cdkTrapFocusAutoCapture]="true" formArrayName="code">
+    @for (control of form.controls.code.controls; track $index) {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <input
+          matInput
+          appAutoTabInput
+          inputmode="numeric"
+          [siblings]="autoTabInputTrigger()"
+          [trigger]="tabTrigger"
+          [formControl]="control"
+          cdkFocusInitial
+        />
+      </mat-form-field>
+    }
+  </div>
+</form>

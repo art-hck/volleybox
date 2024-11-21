@@ -1,0 +1,49 @@
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  color: var(--sys-on-background);
+}
+
+a {
+  color: var(--sys-primary);
+  cursor: pointer;
+}
+
+/**
+ * Style for desktop scrollbar
+ */
+@property --app-scrollbar-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+@property --app-scrollbar-background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: white;
+}
+@media (pointer:fine) {
+  *:not(.app-default-scrollbar) {
+    &::-webkit-scrollbar {
+      height: 10px;
+      width: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background-color: var(--app-scrollbar-color);
+      border: 2px solid var(--app-scrollbar-background);
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background-color: var(--app-scrollbar-color-hover);
+    }
+
+    &::-webkit-scrollbar-thumb:active {
+      background-color: var(--app-scrollbar-color-active);
+    }
+  }
+}

@@ -1,0 +1,34 @@
+<div class="app-flex app-align-items-center" style="flex-direction: column">
+  <h3 class="mat-body-large app-flex app-align-items-center">
+    <span>Выберите абонемент</span>
+  </h3>
+
+  <mat-button-toggle-group [hideSingleSelectionIndicator]="true" [formControl]="price">
+
+    <mat-button-toggle name="type" value="1000">
+      Разовый <span class="app-thin">(1 тренировка)</span>
+    </mat-button-toggle>
+    <mat-button-toggle name="type" value="3800">
+      Оптимальный <span class="app-thin">(4 тренировки)</span>
+    </mat-button-toggle>
+    <mat-button-toggle name="type" value="7200">
+      Продвинутый <span class="app-thin">(8 тренировок)</span>
+    </mat-button-toggle>
+  </mat-button-toggle-group>
+
+</div>
+
+<br/>
+
+<div class="app-responsive-modal-footer" style="align-items: baseline">
+  @if (price.value) {
+    <div class="mat-body-medium">
+      <span class="app-neutral-color">Цена: </span>
+      <span class="app-bold">{{ price.value }} ₽</span>
+    </div>
+  }
+  <div class="app-flex-grow"></div>
+  <a mat-button routerLink="../info">Назад</a>
+
+  <button mat-flat-button>Купить</button>
+</div>

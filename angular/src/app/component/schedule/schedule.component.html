@@ -1,0 +1,352 @@
+@let isTablet = themeService.isTablet$ | async ;
+@let weeks = weeks$ | async ;
+@let definedFilterParams = definedFilterParams$ | async ;
+@let sidenavOpened = (isSideNavOpened$ | async) || mobileFilterRoute.isActive ;
+@let user = user$ | async;
+
+<mat-sidenav-container class="mat-drawer-transition" (backdropClick)="mobileFilterRoute.isActive && filter.submit()">
+  <!-- @note: [class.mat-drawer-side] фиксит ненужную первичную анимацию mat-sidenav-content в prod сборке. -->
+  <mat-sidenav
+    class="app-over-if-tablet"
+    [class.mat-drawer-side]="!isTablet"
+    #filterRef
+    [mode]="isTablet ? 'over' :'side'"
+    [opened]="sidenavOpened"
+    [autoFocus]="false"
+    (openedStart)="!isTablet && saveSidebarState(true)"
+    (closedStart)="!isTablet && saveSidebarState(false)"
+  >
+    <app-schedule-filter
+      #filter
+      [liveFilter]="!isTablet"
+      (changes)="filterRef.close()"
+    ></app-schedule-filter>
+  </mat-sidenav>
+  <mat-sidenav-content class="app-default-scrollbar" #sc>
+    <!-- Toolbar with date picker and filter button -->
+    <mat-toolbar>
+      <button class="app-if-desktop" mat-icon-button (click)="filterRef.toggle()">
+        <mat-icon class="app-primary">tune</mat-icon>
+      </button>
+      <button
+        class="app-if-mobile"
+        mat-icon-button
+        routerLinkActive
+        #mobileFilterRoute="routerLinkActive"
+        [routerLink]="[ '/', { outlets: { sidebar: ['filter'] }}]"
+        queryParamsHandling="preserve"
+      >
+        <mat-icon class="app-primary" [matBadge]="definedFilterParams?.length" [matBadgeHidden]="!definedFilterParams?.length" aria-hidden="false">tune</mat-icon>
+      </button>
+
+      @if (definedFilterParams?.length) {
+        <div class="mat-title-small app-if-desktop app-flex" [style.gap.px]="10">
+          @for (param of definedFilterParams; track param?.name) {
+            @if (param) {
+            <div class="app-chip">
+              <span>{{ param.title }}</span>
+              <button mat-icon-button (click)="filter.form.get(param.name)?.reset()">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </div>
+            }
+          }
+          <button class="app-chip app-chip-secondary app-no-transition" (click)="filter.reset()">
+            <span class="mat-title-small">Очистить всё</span>
+          </button>
+        </div>
+      }
+
+      <div class="app-flex-grow"></div>
+      <div class="app-flex app-align-items-center app-schedule-date-picker" [style.gap.px]="10">
+        @let isCurrentWeek = (dateParams$ | async)?.dateFrom | isThisWeek ;
+        @if (!isCurrentWeek) {
+          <button mat-icon-button [routerLink]="[]" [queryParams]="{dateFrom: null, dateTo: null}" queryParamsHandling="merge"
+                  matTooltip="На текущую неделю"
+                  [matTooltipShowDelay]="400">
+            <mat-icon>history</mat-icon>
+          </button>
+        }
+        <button mat-icon-button (click)="changeWeek(-1, sc)">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <span style="flex: 1; text-align: center" class="mat-title-small">
+          @if (isCurrentWeek) {
+            Текущая неделя
+          } @else {
+            {{ (dateParams$ | async)?.dateFrom | date: 'dd MMM' }}
+            –
+            {{ (dateParams$ | async)?.dateTo | date: 'dd MMM' }}
+          }
+        </span>
+
+        <button mat-icon-button (click)="changeWeek(1, sc)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    </mat-toolbar>
+
+    <!-- Mobile paginator-->
+    <div class="app-flex app-align-items-center app-mobile-paginator app-if-mobile">
+      @for (week of weeks; track week.date) {
+        <div class="app-text-center">
+          <small class="app-neutral-color">{{ week.date | date: 'EEEEEE' }}</small><br/>
+          <button
+            class="app-flex-grow"
+            mat-button
+            (click)="scheduleColTpl().at($index)?.nativeElement?.scrollIntoView({ behavior: 'smooth' })"
+          >
+            <span>{{ week.date | date: 'dd' }}</span><br/>
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Table -->
+    <div class="app-schedule-table flex-column-mobile app-flex" [attr.data-app-busy]="isLoading$ | async">
+      @if (timeoutError$ | async) {
+        <div class="app-flex app-align-items-center app-neutral-color app-justify-content-center" style="flex-direction: column; width: 100%; gap: 20px">
+          <mat-icon style="--app-icon-size: 148px">error_outline</mat-icon>
+          <div class="mat-headline-small">Нет подключения к Интернету</div>
+          <button mat-flat-button (click)="timeoutRetry$.next()">Обновить</button>
+        </div>
+      } @else {
+        @for (week of weeks; track $index) {
+        <div
+          #scheduleColTpl
+          class="app-schedule-col"
+          [class.current]="week.date | isToday"
+          [appScrollIntoView]="week.date | isToday"
+          [behavior]="isInitialAutoScroll() ? 'instant' : 'smooth'"
+          (scrollIntoView)="isInitialAutoScroll.set(false)"
+          [class.app-if-desktop]="week.events.length === 0"
+        >
+          <!-- Week title -->
+          <div class="app-ellipsis app-schedule-col-title app-font-size-m">
+            <span class="app-if-mobile">{{ week.date | date: 'EEEEEE, d MMMM' }}</span>
+            <div class="app-if-desktop">
+              <span class="app-schedule-col-title-week">{{ week.date | date: 'EEEEEE' }}</span><br/>
+              <span>{{ week.date | date: 'd MMMM' }}</span>
+            </div>
+          </div>
+
+          <!-- Week events -->
+          @for (event of week.events; track $index) {
+            <mat-card
+              appearance="outlined"
+              class="app-font-size-m app-experimental"
+              [class.canceled]="event.canceled"
+              [class.opacity05]="!(event.date | isFuture)"
+            >
+              <mat-card-content [routerLink]="event.id" queryParamsHandling="preserve" [style.outline]="0">
+
+                <div class="app-flex" style="color: var(--sys-on-surface);">
+                  <span class="app-if-mobile mat-title-medium">{{event.level.name}}</span>
+                  <span class="app-if-desktop mat-title-small" style="line-height: 23px">{{event.level.name}}</span>
+                  <div class="app-flex-grow"></div>
+                  <div
+                    class="app-experimental-shrink-transition-icon"
+
+                    [matMenuTriggerFor]="iconHelpMenu"
+                    #iconHelpMenuTrigger="matMenuTrigger"
+                    (click)="$event.stopPropagation(); iconHelpMenuContainer.focus()"
+                    aria-hidden="true"
+                  >
+                    <mat-icon *ngIf="event.canceled" style="color: var(--sys-error) ">error</mat-icon>
+                    @if (!event.canceled) {
+                      <mat-icon *ngIf="event.index < 3" style="color: #50a400; ">eco</mat-icon>
+                      <mat-icon *ngIf="event.gender==='male'" style="color: blue">male</mat-icon>
+                      <mat-icon *ngIf="event.gender==='female'" style="color: deeppink">female</mat-icon>
+                      <mat-icon *ngIf="event.type.id===EventTypeIds.Intensive" style="color: #ff5540">local_fire_department</mat-icon>
+                      <mat-icon *ngIf="event.type.id===EventTypeIds.Game" style="color: var(--sys-on-surface-variant)">scoreboard</mat-icon>
+                      <mat-icon *ngIf="event.team" style="color: var(--sys-primary);">local_police</mat-icon>
+                      <mat-icon *ngIf="event.isPopular" style="color: #944aff">bolt</mat-icon>
+                    }
+                    <mat-menu #iconHelpMenu="matMenu" [hasBackdrop]="true" backdropClass="mat-menu-mobile-backdrop">
+                      <div
+                        #iconHelpMenuContainer
+                        tabindex="-1"
+                        style="padding: 8px 16px; flex-direction: column; gap: 10px; font-weight: normal"
+                        class=" app-font-size-m app-flex"
+                        (click)="$event.stopPropagation()"
+                      >
+                        <div class="mat-title-medium app-flex app-align-items-center" [style.gap.px]="8">
+                          <span>Условные обозначения</span>
+                          <div class="app-flex-grow"></div>
+                          <mat-icon>help_outline</mat-icon>
+                        </div>
+                        @if (!event.canceled) {
+                          <div class="app-flex app-align-items-center" *ngIf="event.index < 3" [style.gap.px]="8">
+                            <mat-icon style="color: #50a400; ">eco</mat-icon>
+                            <span>Свежая тренировка не упусти!</span>
+                          </div>
+                          <div class="app-flex app-align-items-center" *ngIf="event.type.id===EventTypeIds.Intensive" [style.gap.px]="8">
+                            <mat-icon style="color: #ff5540">local_fire_department</mat-icon>
+                            <span>Высокоинтенсивная тренировка</span>
+                          </div>
+                          <div class="app-flex app-align-items-center" *ngIf="event.type.id===EventTypeIds.Game" [style.gap.px]="8">
+                            <mat-icon style="">scoreboard</mat-icon>
+                            <span>Игровая тренировка (без тренера)</span>
+                          </div>
+                          <div class="app-flex app-align-items-center" *ngIf="event.team" [style.gap.px]="8">
+                            <mat-icon style="color: var(--sys-primary);">local_police</mat-icon>
+                            <span>Командная тренировка</span>
+                          </div>
+                          <div class="app-flex app-align-items-center" *ngIf="event.isPopular" [style.gap.px]="8">
+                            <mat-icon style="color: #944aff">bolt</mat-icon>
+                            <span>Быстро разбирают места</span>
+                          </div>
+                          <div class="app-flex app-align-items-center" *ngIf="event.gender === 'male'" [style.gap.px]="8">
+                            <mat-icon style="color: blue">male</mat-icon>
+                            <span>Мужская тренировка</span>
+                          </div>
+                          <div class="app-flex app-align-items-center" *ngIf="event.gender === 'female'" [style.gap.px]="8">
+                            <mat-icon style="color: deeppink">female</mat-icon>
+                            <span>Только для девушек</span>
+                          </div>
+                        }
+                        <div class="app-flex app-align-items-center" *ngIf="event.canceled" [style.gap.px]="8">
+                          <mat-icon style="color: var(--sys-error) ">error</mat-icon>
+                          <span>Тренировка отменена</span>
+                        </div>
+                      </div>
+                    </mat-menu>
+
+                  </div>
+                </div>
+
+                <!-- Rate -->
+                @if (event.rate) {
+                  <div class="app-ellipsis app-flex-grow app-flex app-align-items-center" style="gap: 8px">
+                    <div>
+                      <mat-icon style="color: #ff8e36; font-size: 20px; width: 20px; height: 20px; margin: 0">star</mat-icon>
+                      <span class="app-bold"> {{ event.rate.value }}</span>
+                    </div>
+
+                    <span class="app-neutral-color" style="font-size: 13px">
+                      {{event.rate.count}} {{ event.rate.count | i18nPlural: ratePlural }}
+                    </span>
+                  </div>
+                  <mat-divider class="app-if-desktop" style="border-color: var(--sys-surface-dim); margin: 8px 0"/>
+                }
+                <div style="margin-bottom: 5px"></div>
+
+                <div class="app-flex-if-mobile">
+                  <!-- Place -->
+                  <div class="app-ellipsis app-flex-grow">
+                    <mat-icon>location_pin</mat-icon>
+                    <span> {{ event.place.name }}</span>
+                  </div>
+                  <!-- Time -->
+                  <div class="app-ellipsis">
+                    <mat-icon>access_time</mat-icon>
+                    <span> {{ event.date | date: 'HH:mm' }} - {{ event.date | addToDate: { minutes: event.duration} | date: 'HH:mm' }}</span>
+                  </div>
+                </div>
+                <div class="app-flex-if-mobile">
+                    <!-- Coach | Substitution -->
+                    <div class="app-ellipsis app-flex-grow" [class.app-outline-color]="!event.coach">
+                      @if (event.substitution) {
+                        <mat-icon [style.color]="'var(--sys-on-error-container)'">change_circle</mat-icon>
+                        <span> {{ event.substitution.name }} </span>
+                      } @else {
+                        <mat-icon>sports</mat-icon>
+                        <span> {{ event.coach?.name ?? 'Без тренера' }}</span>
+                      }
+                    </div>
+                  <div class="app-flex app-align-items-center" [style.gap.px]="5">
+                    <mat-icon>groups</mat-icon>
+                    <div class="app-flex-grow app-if-desktop">
+                      <mat-progress-bar mode="determinate" [value]="event.members.length / event.limit * 100"/>
+                    </div>
+                    <span>{{ event.members.length }} из {{ event.limit }}</span>
+                  </div>
+                </div>
+              </mat-card-content>
+
+              <!-- Footer -->
+              @let loading = (loading$ | async)?.get(event.id);
+              @let hasPlaces = event.members.length < event.limit;
+              @let isAfter7Days = event.date | addToDate: { days: -7 } | isFuture;
+              @let isIn = user && event.members.includes(user.id);
+              @let isIntensive = event.type.id === EventTypeIds.Intensive;
+              @let isFuture = event.date | isFuture;
+              @if (!event.canceled) {
+                @if (isIn && isFuture) {
+                  <button mat-button class="app-btn-filled" [disabled]="loading" [class.fire]="isIntensive" (click)="signOut(event)">
+                    {{ loading ? 'Загрузка...' : 'Отменить запись' }}
+                  </button>
+                } @else if (isIn) {
+                    <a mat-button [routerLink]="[event.id]">
+                      <mat-icon>thumb_up_alt</mat-icon>
+                      Как прошло?
+                    </a>
+                } @else if (isFuture) {
+                  <button mat-button (click)="signIn(event)" [disabled]="loading || !hasPlaces || isAfter7Days" [class.fire]="isIntensive">
+                    @if (!loading && isIntensive && event.members.length < event.limit) {
+                      <mat-icon>local_fire_department</mat-icon>
+                    }
+                    {{ event.members.length >= event.limit ? 'Мест нет' : loading ? 'Загрузка...' : isAfter7Days ? 'Запись за 7 дней' : 'Записаться' }}
+                  </button>
+                } @else {
+                  <button mat-button [disabled]="true">Завершена</button>
+                }
+              } @else {
+                <button mat-button [disabled]="true">Отменена</button>
+              }
+            </mat-card>
+          }
+
+          @if (user?.role === 'admin' && (week.date | isFuture)) {
+            <button mat-button class="app-button-link" style="align-self: center" (click)="create()">
+                <span>Создать</span>
+            </button>
+          }
+        </div>
+      }
+      }
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>
+<router-outlet/>
+
+
+<ng-template #signedSuccessModal>
+  <mat-card style="padding: 8px; --mdc-text-button-container-shape: 6px">
+    <mat-card-content>
+      <div class="mat-title-medium">Вы записались на тренировку!</div>
+      <p class="mat-body-medium">Пожалуйста, приходите заблаговременно!<br/>Внимание! На объекте пропускная система при себе необходимо иметь паспорт!</p>
+    </mat-card-content>
+    <mat-card-actions class="app-justify-content-flex-end">
+      <button mat-button mat-dialog-close>ОК</button>
+    </mat-card-actions>
+  </mat-card>
+</ng-template>
+
+<ng-template #signedForbiddenModal let-data>
+  <mat-card style="padding: 8px; --mdc-text-button-container-shape: 6px">
+    <mat-card-content>
+      <div class="mat-title-medium app-flex app-align-items-center app-error-color">
+        <mat-icon>warning</mat-icon>
+        <span>&nbsp; Ограничение по уровню!</span>
+      </div>
+      <p class="mat-body-medium">
+        Для доступа на тренировку требуется <span class="app-bold">{{data.event.level.name | lowercase}}</span> уровень (или выше).
+      </p>
+      <p class="mat-body-medium">
+        Ваш текущий уровень: <span class="app-bold">{{user?.level?.name ?? 'на калибровке' | lowercase}}</span>.<br/>
+        Уровень определяет тренер по итогам тренировок.
+      </p>
+    </mat-card-content>
+    <mat-card-actions class="app-justify-content-flex-end">
+      <a mat-icon-button color="primary">
+<!--        <div class="app-flex app-align-items-center">-->
+          <mat-icon>telegram</mat-icon>
+<!--          <span>&nbsp; Помощь</span>-->
+<!--        </div>-->
+      </a>
+      <div class="app-flex-grow"></div>
+      <button mat-button mat-dialog-close>ОК</button>
+    </mat-card-actions>
+  </mat-card>
+</ng-template>

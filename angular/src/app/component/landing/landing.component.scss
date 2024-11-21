@@ -1,0 +1,148 @@
+.app-landing {
+  &-promo {
+    background: url(/volleyball-09.jpg) center;
+    background-size: cover;
+    height: calc(100vh - var(--app-toolbar-height));
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+
+
+    &:after {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      background-color: var(--app-banner-blackout);
+    }
+
+    div {
+      z-index: 1;
+    }
+
+    h1 {
+      font-size: 5vw;
+      line-height: normal;
+    }
+
+    h2 {
+      font-size: 2vw;
+    }
+
+    @media screen and (max-width: 960px) {
+      h1 {
+        font-size: 8vw;
+      }
+      h2 {
+        font-size: 4vw;
+      }
+    }
+
+    h1, h2 {
+      text-shadow: 0 0 20px #000;
+      margin: 1rem 0;
+    }
+
+    &-button {
+      background: rgba(204, 229, 255, 0.5);
+      color: #fff;
+
+      ::ng-deep .mat-badge-content {
+        transform: rotate(15deg);
+        margin-left: -25px;
+        box-shadow: rgba(0, 0, 0, .5) 0 0 5px;
+      }
+    }
+  }
+
+  &-content {
+    max-width: 1200px;
+    display: flex;
+    gap: 15px;
+    margin: 2em auto 0;
+    flex-wrap: wrap;
+    padding: 0 1em;
+    box-sizing: content-box;
+
+    @media screen and (max-width: 960px) {
+      max-width: 600px;
+      flex-direction: column;
+      margin-top: 0;
+
+      .mat-display-medium {
+        font-size: 26px;
+      }
+
+      .mat-display-small {
+        font-size: 22px;
+      }
+    }
+
+    mat-card {
+      flex-basis: calc(50% - 8px);
+    }
+
+    .app-intro {
+      .box-img {
+        width: 100%;
+        object-fit: cover;
+
+        @media screen and (max-width: 960px) {
+          width: calc(100% + 2em);
+          margin-left: -1em;
+        }
+
+        @media screen and (min-width: 961px) {
+          width: 400px;
+          float: left;
+          border-radius: 20px;
+          margin-right: 2em;
+          margin-bottom: 1em;
+        }
+      }
+    }
+  }
+}
+
+mat-card-content {
+  div mat-icon {
+    width: 24px;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+}
+
+.app-coaches h3, .app-places h3 {
+  margin: 0.5em 0 0;
+}
+
+@media screen and (max-width: 960px) {
+  .app-coaches, .app-places {
+    max-width: 400px;
+    margin: auto;
+  }
+
+  .app-places > div {
+    flex: 1 0 100%;
+  }
+  .app-coaches > div {
+    flex: 1 0 60%;
+
+    h3 {
+      font-size: 17px;
+    }
+  }
+}
+
+@media screen and (min-width: 961px) {
+  .app-coaches {
+    flex-wrap: wrap;
+    gap: 60px 15px;
+  }
+}

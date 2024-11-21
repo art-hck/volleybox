@@ -1,0 +1,132 @@
+<ng-template appOpenMatDialogFromTemplate width="650px" (close)="router.navigate([{ outlets: { modal: null } }])">
+  <div class="app-responsive-modal-container">
+
+    <mat-stepper #stepper class="app-flex-grow app-welcome-stepper" style="min-height: 585px" animationDuration="0" selectedIndex="1">
+      <mat-step [completed]="false">
+        <ng-template matStepLabel><span class="app-if-desktop">Интро</span></ng-template>
+        <div
+          style="background: url('/gvolley_agadlgad8r-2fg.png') center no-repeat; background-size: contain; height:170px; margin-bottom: 16px"></div>
+        <div class="mat-title-large">
+          <span>Привет от команды Volleybox!</span>
+        </div>
+        <p class="mat-body-medium">
+          Похоже ты у нас впервые? Мы всегда готовы ответить на любой вопрос о нашей школе!
+          Наша главная задача - создать все необходимые условия для максимальной реализации потенциала и сильных сторон каждого игрока.
+          Так что ты на правильном пути!<br/>
+        </p>
+        <p class="mat-body-medium">Спасибо за выбор нашей школы, увидимся на тренировках!</p>
+        <div class="mat-title-large" style="margin-bottom: 10px">
+          <span>Держим связь</span>
+        </div>
+        <div class="mat-body-small app-flex app-align-items-center" [style.gap.px]="10">
+          <a mat-icon-button>
+            <mat-icon>telegram</mat-icon>
+          </a>
+          <div>
+            <span class="app-bold">{{ '@' }}volleybox_official</span><br/>
+            <span class="app-neutral-color mat-body-small">Написать нам в телеграм</span>
+          </div>
+        </div>
+        <div class="mat-body-small app-flex app-align-items-center" [style.gap.px]="10">
+          <a mat-icon-button>
+            <mat-icon>android</mat-icon>
+          </a>
+          <div>
+            <span class="app-bold">{{ '@' }}volleybox_bot</span><br/>
+            <span class="app-neutral-color mat-body-small">Тут тоже можно записаться на тренировку</span>
+          </div>
+        </div>
+        <div class="mat-body-small app-flex app-align-items-center" [style.gap.px]="10">
+          <a mat-icon-button>
+            <div style="mask: url('/mat-icons/youtube-168-svgrepo-com.svg'); background-color: currentColor; width:24px; height:24px"></div>
+          </a>
+          <div>
+            <span class="app-bold">Коробочка с волейболом</span><br/>
+            <span class="app-neutral-color mat-body-small">YouTube канал</span>
+          </div>
+        </div>
+      </mat-step>
+      <mat-step [completed]="false" [stepControl]="form">
+        <ng-template matStepLabel><span class="app-if-desktop">Расскажи о себе</span></ng-template>
+        <div
+          style="background: url('/gvolley_agadlwad8r-2fg.png') center no-repeat; background-size: contain; height:170px; margin-bottom: 16px"></div>
+        <div class="mat-title-large">
+          <span>Расскажи немного о себе</span>
+        </div>
+        <p class="mat-body-medium">
+          В наших залах действует пропускная система, по этому нам необходимо знать как тебя зовут. Можно заполнить позднее в личном кабинете, или при
+          записи на тренировку.
+        </p>
+        <form #formEl [formGroup]="form">
+          <div class="app-flex">
+            <mat-form-field appearance="outline" class="app-flex-grow">
+              <mat-label>ФИО</mat-label>
+              <input matInput formControlName="name"/>
+              <mat-error>Обязательное поле</mat-error>
+            </mat-form-field>
+          </div>
+          <div class="app-flex" style="gap: 20px">
+            <mat-form-field appearance="outline" class="app-flex-grow">
+              <mat-label>Дата рождения</mat-label>
+              <input matInput [matDatepicker]="picker" formControlName="birthDate">
+              <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker startView="multi-year" [startAt]="startAt"></mat-datepicker>
+            </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Опыт, лет</mat-label>
+              <input matInput formControlName="experience"/>
+            </mat-form-field>
+          </div>
+          <div class="app-flex" style="gap: 20px">
+            <mat-form-field appearance="outline" class="app-flex-grow">
+              <mat-label>Амплуа</mat-label>
+              <mat-select multiple formControlName="gameRole">
+                <mat-option>Связка</mat-option>
+                <mat-option>Доигровщик</mat-option>
+                <mat-option>Центральный блокирующий</mat-option>
+                <mat-option>Диагональный</mat-option>
+                <mat-option>Либеро</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" >
+              <mat-label>Рост, см</mat-label>
+              <input matInput formControlName="height"/>
+            </mat-form-field>
+          </div>
+        </form>
+      </mat-step>
+      <mat-step [completed]="false">
+        <ng-template matStepLabel><span class="app-if-desktop">Полный вперёд</span></ng-template>
+        <div
+          style="background: url('/gvolley_agadmaad8r-2fg.png') center no-repeat; background-size: contain; height:170px; margin-bottom: 16px"></div>
+
+        <div class="mat-title-large">
+          <span>Пара заключительных слов</span>
+        </div>
+        <p class="mat-body-medium">
+          Мы стараемся поддерживать дружелюбную и уютную атмосферу в процессе занятия! Так что бери с собой форму, желаение поработать и обязательно
+          хорошее настроение! А весь инвентарь с и организация - нас!
+        </p>
+
+      </mat-step>
+    </mat-stepper>
+
+    <br/>
+    <div class="app-responsive-modal-footer app-justify-content-center">
+      @if (stepper.selectedIndex === 1) {
+        <button mat-button (click)="stepper.next()">Пропустить</button>
+      }
+      <div class="app-flex-grow"></div>
+      @if (stepper.selectedIndex > 0) {
+        <button mat-button (click)="stepper.previous()">Назад</button>
+      }
+      @if (stepper.selectedIndex < 2) {
+        <button mat-button (click)="stepper.selectedIndex === 1 ? submit() : stepper.next()">Далее</button>
+      }
+      @if (stepper.selectedIndex === 2) {
+        <a mat-button [routerLink]="['/', {outlets: {primary: 'schedule', modal: null }}]">Перейти в расписание</a>
+      }
+
+    </div>
+  </div>
+</ng-template>

@@ -1,0 +1,22 @@
+:host mat-button-toggle-group {
+  &, mat-button-toggle {
+    box-sizing: border-box;
+    border-color: var(--sys-surface-dim);
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 960px) {
+  :host mat-button-toggle-group {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: unset;
+    border: none;
+    gap: 15px;
+
+    mat-button-toggle {
+      border: 1px solid;
+      border-radius: 9999px;
+    }
+  }
+}

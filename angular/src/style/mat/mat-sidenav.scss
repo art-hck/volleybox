@@ -1,0 +1,39 @@
+mat-sidenav {
+  max-width: 280px;
+
+  @media screen and (max-width: 960px) {
+    max-width: 300px;
+  }
+
+  &-container {
+    height: calc(100% - var(--app-toolbar-height));
+  }
+
+  // https://github.com/angular/components/issues/8969
+  &.mat-drawer-side:not(.mat-drawer-opened) ~ &-content {
+    margin-left: 0;
+  }
+
+  &.mat-drawer-opened.mat-drawer-side ~ &-content {
+    margin-left: 280px;
+  }
+}
+
+// На этих экранах у нас drawer-over а не side, но ssr об этом не знает. Что бы не дергался рендер скрываем через CSS
+@media screen and (max-width: 1600px) {
+  mat-sidenav.app-over-if-tablet {
+    &.mat-drawer-side.mat-drawer-opened {
+      display: none;
+    }
+    &.mat-drawer-side.mat-drawer-opened ~ mat-sidenav-content {
+      margin-left: 0;
+    }
+  }
+}
+
+@media screen and (min-width: 1600px) {
+  mat-sidenav.mat-drawer-side {
+    --mat-sidenav-container-divider-color: var(--sys-surface-dim);
+    --mat-sidenav-container-text-color: var(--sys-surface-dim);
+  }
+}

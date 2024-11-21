@@ -1,0 +1,260 @@
+@use '@angular/material/index' as mat;
+
+:host {
+  --mat-toolbar-container-background-color: var(--sys-surface-container);
+  --mdc-outlined-card-container-shape: 9px; // border-radius
+
+  --app-mobile-paginator-height: 0px;
+  --app-col-gap: 15px;
+  --app-card-gap: 15px;
+  --app-col-min-width: 160px;
+  --app-button-border-radius: 6px;
+  --app-button-offset: 5px;
+
+  @media screen and (max-width: 960px) {
+    --app-mobile-paginator-height: 64px;
+    --app-card-gap: 0px;
+    --app-col-gap: 0px;
+    --app-button-offset: 15px;
+  }
+  @media screen and (min-width: 961px) and (max-width: 1600px) {
+    --app-col-gap: 10px;
+    --app-card-gap: 10px;
+  }
+}
+
+mat-toolbar {
+  border-bottom: 1px var(--sys-surface-dim) solid;
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 3;
+}
+
+.app-schedule {
+  &-table {
+    min-height: calc(100% - var(--app-toolbar-height) - var(--app-mobile-paginator-height));
+  }
+
+  &-col {
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: var(--app-toolbar-height);
+    min-width: var(--app-col-min-width);
+    padding: 0 var(--app-col-gap) var(--app-col-gap);
+    gap: var(--app-card-gap);
+    background: var(--sys-surface-container);
+    flex: 1 0;
+
+    @media screen and (min-width: 961px) {
+      &:nth-child(odd) {
+        background: var(--sys-surface-container-low);
+      }
+    }
+
+    &-title {
+      font-weight: 500;
+      padding: calc(var(--app-col-gap) - 5px) 0 0;
+      color: var(--sys-neutral);
+
+      &-week {
+        font-size: 24px;
+        color: var(--sys-on-surface-variant);
+      }
+
+      @media screen and (max-width: 960px) {
+        position: sticky;
+        text-align: center;
+        padding: 15px 0;
+        margin: 0 calc(-1 * var(--app-col-gap));
+        background: var(--sys-surface-container);
+        top: var(--app-toolbar-height);
+        z-index: 2;
+      }
+    }
+
+    &.current > &-title {
+      color: var(--sys-on-surface);
+
+      @media screen and (min-width: 961px) {
+        margin: 0 calc(-1 * var(--app-col-gap));
+        padding: calc(var(--app-col-gap) - 10px) var(--app-col-gap) 0;
+        border-top: 5px var(--sys-surface-dim) solid;
+      }
+
+      span:last-of-type:after {
+        content: ' (сегодня)';
+        color: var(--sys-neutral);
+      }
+    }
+
+    .mdc-button:not(.app-button-link) {
+      margin: 0 var(--app-button-offset) var(--app-button-offset);
+      //transition: border-color 500ms;
+      --mdc-text-button-container-shape: var(--app-button-border-radius);
+      --mat-text-button-state-layer-color: currentColor;
+      --mat-text-button-ripple-color: color-mix(in srgb, currentColor 12%, transparent);
+
+      @media screen and (max-width: 960px) {
+        //flex-basis: 32px;
+        align-self: flex-start;
+      }
+
+      //border: 1px solid color-mix(in oklch, currentColor 20%, transparent);
+
+      & ::ng-deep .mat-mdc-button-persistent-ripple::before {
+        opacity: .05;
+      }
+
+      &:hover::ng-deep .mat-mdc-button-persistent-ripple::before {
+        opacity: .1;
+      }
+
+      &.filled ::ng-deep .mat-mdc-button-persistent-ripple::before {
+        opacity: .15;
+        //opacity: var(--mat-text-button-hover-state-layer-opacity);
+      }
+      &.filled:hover::ng-deep .mat-mdc-button-persistent-ripple::before {
+        opacity: .2;
+      }
+
+
+      &.popular:not(:disabled) {
+        color: map_get(mat.$violet-palette, 50);
+      }
+
+      &.fire:not(:disabled) {
+        color: map_get(mat.$red-palette, 60);
+      }
+    }
+
+    mat-card {
+      box-sizing: border-box;
+      border: 0;
+      flex-shrink: 0;
+      box-shadow: 0 0 5px var(--app-schedule-card-shadow);
+
+      @media screen and (max-width: 960px) {
+        border-radius: 0;
+        box-shadow: none;
+
+        &:not(mat-card:last-of-type) {
+          border-bottom: 1px var(--sys-surface-dim) solid;
+        }
+      }
+
+      &-content {
+        cursor: pointer;
+        padding: 10px;
+        -webkit-tap-highlight-color: color-mix(in srgb, var(--sys-primary) 12%, transparent);
+
+        @media screen and (max-width: 960px) {
+          padding: 15px;
+        }
+
+        mat-icon {
+          vertical-align: middle;
+          margin-right: 5px;
+          --app-icon-size: 21px;
+
+          & ~ * {
+            vertical-align: middle;
+          }
+        }
+      }
+    }
+  }
+
+  //&-item-level {
+  //  display: inline-block;
+  //  border-radius: 5px;
+  //  line-height: 20px;
+  //  height: 20px;
+  //  padding: 0 5px;
+  //  color: #fff;
+  //
+  //  & &-icon {
+  //    font-size: 16px;
+  //    height: 17px;
+  //    width: 16px;
+  //    margin: 0 0 0 -2px;
+  //  }
+  //
+  //  $colors: (level-beginner: #7b9695, level-beginnerPlus: #ab8a75, level-advanced: #ff8e36, level-advancedPlus: #e80074);
+  //
+  //  @each $level, $color in $colors {
+  //    &.#{$level} {
+  //      background: $color;
+  //    }
+  //  }
+  //}
+}
+
+
+
+.app-mobile-paginator {
+  background: var(--sys-surface-container);
+  height: 64px;
+  justify-content: space-between;
+  padding: 0 15px;
+  gap: 8px;
+
+  button {
+    padding: 0;
+    --mdc-text-button-container-shape: 4px;
+    min-width: 40px;
+  }
+}
+
+
+
+.app-mobile-paginator button ::ng-deep .mat-mdc-button-persistent-ripple::before {
+  opacity: var(--mat-text-button-hover-state-layer-opacity);
+}
+
+
+// Experimental buffs
+mat-card:not(.app-experimental) {
+  .app-experimental-shrink-transition {
+    &,&-icon {
+      display: none;
+    }
+  }
+}
+.app-experimental {
+  & &-item {
+    & > span, & > div {
+      display: none;
+    }
+  }
+
+  & &-shrink-transition {
+    flex-grow: 1;
+    flex-shrink: 1;
+    transition: flex-shrink 300ms;
+    display: block!important;
+
+    &-icon {
+      display: flex !important;
+      gap: 3px;
+      padding: 3px 4px;
+      border-radius: 6px;
+      @media screen and (max-width: 960px) {
+        cursor: default;
+      }
+
+      &:hover {
+        background: var(--sys-surface-container-high);
+      }
+    }
+
+    &-icon mat-icon {
+      --app-icon-size: 17px;
+      margin-right: 0!important;
+    }
+  }
+
+  &:hover &-shrink-transition {
+    flex-shrink: 0;
+  }
+}

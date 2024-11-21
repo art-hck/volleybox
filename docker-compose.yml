@@ -1,0 +1,39 @@
+services:
+  nginx:
+    ports:
+      - ${NGINX_HTTP_PORT:-80}:${NGINX_HTTP_PORT:-80}
+      - ${NGINX_HTTPS_PORT:-443}:${NGINX_HTTPS_PORT:-443}
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: nginx
+    env_file: [".env"]
+    environment: ["TZ=Europe/Moscow"]
+    restart: unless-stopped
+    depends_on: ["nest"]
+
+  certbot:
+    image: certbot/certbot
+    volumes: ["./nginx/letsencrypt:/etc/letsencrypt"]
+#    command: "certonly --email ${CERTBOT_EMAIL} --agree-tos --no-eff-email --force-renewal --standalone -d ${NGINX_SERVER_NAME}"
+    command: "renew"
+    depends_on: ["nginx"]
+
+  ssr:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: ssr
+    env_file: [".env"]
+    environment: ["TZ=Europe/Moscow"]
+    restart: unless-stopped
+    depends_on: ["nginx"]
+
+  nest:
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: nest
+    env_file: [".env"]
+    environment: ["TZ=Europe/Moscow"]
+    restart: unless-stopped

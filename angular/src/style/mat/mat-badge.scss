@@ -1,0 +1,13 @@
+:root .mat-badge {
+  &-medium .mat-badge-content {
+    line-height: var(--mat-badge-container-size);
+  }
+
+  &-large .mat-badge-content {
+    line-height: var(--mat-badge-large-size-container-size);
+  }
+
+  &.app-primary {
+    --mat-badge-background-color: var(--sys-primary);
+  }
+}

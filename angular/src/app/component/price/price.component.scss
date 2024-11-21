@@ -1,0 +1,50 @@
+.mat-mdc-list-item {
+  --mdc-list-list-item-one-line-container-height: 32px;
+}
+.mat-mdc-list-item-title {
+  font-size: 14px;
+  line-height: 1em;
+}
+
+@media screen and (min-width: 961px) {
+  .big {
+    transform: scale(1.1);
+    margin: 0 20px;
+  }
+
+  h1 {
+    margin: 50px auto;
+  }
+  h2 {
+    margin: 70px auto 20px;
+  }
+}
+@media screen and (max-width: 960px) {
+  mat-card {
+    height: 100%;
+    --mdc-outlined-card-outline-width: 0;
+  }
+
+  h1 {
+    font-size: 32px;
+    margin: 0 auto;
+  }
+
+
+
+  mat-sidenav-content {
+    height: 100%;
+
+  }
+  mat-tab-group {
+    height: calc(100% - 64px);
+    ::ng-deep .mat-mdc-tab-body-wrapper{
+      flex: 1;
+    }
+  }
+}
+
+
+mat-sidenav-container ::ng-deep .mdc-tab {
+  min-width: 70px;
+}

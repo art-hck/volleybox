@@ -1,0 +1,257 @@
+<mat-sidenav-container>
+  <mat-sidenav-content class="app-default-scrollbar">
+    <div class="app-landing-promo">
+      <div style="padding: 0 10%">
+        <h1 class="mat-display-large">Школа волейбола <b>VOLLEY<span style="opacity: .5">BOX</span></b></h1>
+        <h2 class="mat-title-large">Обучение волейболу взрослых и детей</h2>
+        <br/>
+        <a href="https://t.me/m/0ei2C_LhZjg6" class="app-landing-promo-button" target="_blank" mat-fab extended matBadge="600 ₽" matBadgeSize="large">
+          <mat-icon>discount</mat-icon>
+          <span class="app-no-transition">Скидка на первую тренировку</span>
+        </a>
+      </div>
+    </div>
+    <div class="app-landing-content">
+
+      <div class="app-flex-grow text-center-mobile" style="flex-basis: 100%; width: 100%">
+        <div class="mat-display-medium">Где тренируемся</div>
+
+        <mat-tab-group [mat-stretch-tabs]="false" [dynamicHeight]="true" [preserveContent]="true" mat-align-tabs="end" class="mat-tab-hide-active">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <mat-icon>view_column</mat-icon>
+              <span>&nbsp;Списком</span>
+            </ng-template>
+            <br/>
+            <div class="app-places app-overflow-auto app-flex" style="justify-content: space-around">
+              <div style="text-align: center;">
+                <img style="width: 250px; height: 250px; border-radius: 50%; object-fit: cover"
+                     src="/karusel_dubrovka.webp" alt="">
+                <h3 class="mat-title-large">СК Пролетарка</h3>
+                <div style="font-size: 14px; opacity: .5; margin-bottom: 5px">м. Дубровка</div>
+              </div>
+              <div style="text-align: center;">
+                <img style="width: 250px; height: 250px; border-radius: 50%; object-fit: cover"
+                     src="/karusel_rimskaia.webp" alt="">
+                <h3 class="mat-title-large">СК Ника</h3>
+                <div style="font-size: 14px; opacity: .5; margin-bottom: 5px">м. Текстильщики</div>
+              </div>
+              <div style="text-align: center;">
+                <img style="width: 250px; height: 250px; border-radius: 50%; object-fit: cover"
+                     src="/karusel_tekstilshchiki_2_1.webp" alt="">
+                <h3 class="mat-title-large">СК Чемпионика</h3>
+                <div style="font-size: 14px; opacity: .5; margin-bottom: 5px">м. Римская</div>
+              </div>
+            </div>
+
+          </mat-tab>
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <mat-icon>map</mat-icon>
+              <span>&nbsp;На карте</span>
+            </ng-template>
+            <br/>
+            <style>
+              .map-img {
+                width: 100%;
+                height: 500px;
+                object-fit: cover;
+                @media screen and (max-width: 960px) {
+                  height: calc(100vh - 100px);
+                }
+              }
+
+            </style>
+            <img class="map-img" src="/2024-10-20_08-47-13.png" width="883" height="736" alt="">
+          </mat-tab>
+        </mat-tab-group>
+        <br/>
+        <br/>
+
+      </div>
+
+      <div class="app-intro app-flex-grow" style="flex-basis: 100%; width: 100%">
+        <img class="box-img" src="/freepik__make-a-logo-volleyball-deepblueyellow-ball-in-the-__6694.jpeg" alt=""/>
+        <h2 class="mat-display-medium">Волейбольная коробочка</h2>
+        <p class="mat-body-large">Volleybox - школа волейбола для тех, кто готов достигать поставленных целей и покорять новые вершины. Каждая
+          тренировка направлена на рост и развитие игроков, и мы создаём все необходимые условия для максимальной реализации вашего потенциала. Наша
+          школа пристально следит за составом групп всех уровней подготовки и созданию в них комфортной атмосферы для результативной игры.
+          Мы ответственно подходим к подбору тренеров, чтобы гарантировать их вовлечённость, умение находить подход к каждому игроку и нацеленность на
+          прогресс и развитие. Все это становится возможным благодаря созданию необходимых условий тренировок: комфортным залам, новому и
+          разнообразному инвентарю.</p>
+        <h3 [style.margin-bottom]="'.5rem'" class="mat-title-large">Тренируйся, играй, достигай</h3>
+        <p [style.margin-top]="0" class="mat-body-large">Школа Volleybox выбирает для своих тренировок только лучшие залы Москвы, которые прошли тщательный отбор. В наших залах - специальное
+          напольное покрытие, поддержание комфортной температуры кондиционерами, хорошее освещение. Все залы расположены в удобных локациях с высокой
+          транспортной доступностью и бесплатными парковками.
+          Тренера являются гордостью школы Volleybox. Мы внимательно проводим отбор кандидатов в тренерский состав и допускаем до занятий только тех,
+          в ком полностью уверены. Каждый тренер является профессионалом своего дела и не просто умеет хорошо играть в волейбол, но и точно знает как
+          передать свой опыт и знания, а также найти сильные стороны игроков и развить их.</p>
+        <br/>
+      </div>
+
+      <div class="app-flex-grow text-center-mobile" style="flex-basis: 100%; width: 100%">
+        <h1 class="mat-display-medium" style="margin: 1em 0">Наши тренера</h1>
+        <div class="app-flex app-overflow-auto app-coaches">
+          <style>
+            .coach {
+              flex-basis: calc(25% - 12px);
+              text-align: center;
+            }
+          </style>
+          <div class="coach">
+            <img style="border-radius: 50%; object-fit: cover" width="150" height="150"
+                 src="/coach/photo_2024-09-20_13-09-16.jpg" alt="">
+            <h3 class="mat-title-large">Черемисина Оксана</h3>
+            <div style="font-size: 12px; opacity: .5">Не даст на тренировке твоему сердцу остынуть</div>
+          </div>
+          <div class="coach">
+            <img style="border-radius: 50%; object-fit: cover" width="150" height="150"
+                 src="/coach/photo_2023-10-01_22-12-15.jpg" alt="">
+            <h3 class="mat-title-large">Котов Андрей</h3>
+            <div style="font-size: 13px; opacity: .5; margin-bottom: 5px">Действующий доигровщик в суперлиге (МГТУ).</div>
+          </div>
+          <div class="coach">
+            <img style="border-radius: 50%; object-fit: cover" width="150" height="150"
+                 src="/coach/gnatyuk_andrey_2020-10-20.jpg" alt="">
+            <h3 class="mat-title-large">Гнатюк Андрей</h3>
+            <div style="font-size: 13px; opacity: .5; margin-bottom: 5px">Выкрутит твою технику на максимум</div>
+          </div>
+          <div class="coach">
+            <img style="border-radius: 50%; object-fit: cover" width="150" height="150"
+                 src="/anton_trener_1.webp" alt="">
+            <h3 class="mat-title-large">Михайлов Антон</h3>
+            <div style="font-size: 13px; opacity: .5; margin-bottom: 5px">Убивает ноги в хлам</div>
+          </div>
+
+          <div class="coach">
+            <img style="border-radius: 50%; object-fit: cover"
+                 src="/coach/photo_2024-10-20_07-43-34.jpg" width="150" height="150" alt="">
+            <h3 class="mat-title-large">Зленко Дарья</h3>
+            <div style="font-size: 13px; opacity: .5; margin-bottom: 5px">Коротенький веселый текст о тренере</div>
+          </div>
+          <div class="coach">
+            <img style="border-radius: 50%; object-fit: cover"
+                 src="/coach/21.MATVEJ-BUBNOV.jpg" width="150" height="150" alt="">
+            <h3 class="mat-title-large">Бубнов Матвей</h3>
+            <div style="font-size: 13px; opacity: .5; margin-bottom: 5px">Коротенький веселый текст о тренере</div>
+          </div>
+          <div class="coach">
+            <img style="border-radius: 50%; object-fit: cover" width="150" height="150"
+                 src="/coach/photo_2024-09-18_15-31-52.jpg" alt="">
+            <h3 class="mat-title-large">Фетисова Анастасия</h3>
+            <div style="font-size: 13px; opacity: .5; margin-bottom: 5px">Коротенький веселый текст о тренере</div>
+          </div>
+        </div>
+      </div>
+      <mat-card class="mat-elevation-z0 mat-mdc-elevation-specific">
+        <mat-card-header>
+          <mat-card-title-group>
+            <mat-card-title class="mat-display-small">Отзывы</mat-card-title>
+          </mat-card-title-group>
+        </mat-card-header>
+
+        <mat-card-header>
+          <img mat-card-avatar src="/temp%20(1).jpeg" alt=""/>
+          <mat-card-title class="mat-title-medium">Никита Вуевский</mat-card-title>
+          <mat-card-subtitle class="mat-title-small" style="opacity: .5">03.10.2024</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          Хожу уже достаточно давно. Режимом тренировок доволен, успеваем качественно поработать над техникой и в конце тренировки немного поиграть
+          для отработки.
+        </mat-card-content>
+
+        <mat-card-header>
+          <img mat-card-avatar src="/temp.jpeg" alt=""/>
+          <mat-card-title class="mat-title-medium">Илья Попов</mat-card-title>
+          <mat-card-subtitle class="mat-title-small" style="opacity: .5">08.06.2024</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          Все тренера просто потрясающие! Уровень в группах соответствует заявленному, что редко встречается в других школах. Тренировки интересные и
+          интенсивные.
+        </mat-card-content>
+
+        <mat-card-header>
+          <img mat-card-avatar
+               src="data:image/png;base64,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"
+               alt=""/>
+          <mat-card-title class="mat-title-medium">Павел Меркулов</mat-card-title>
+          <mat-card-subtitle class="mat-title-small" style="opacity: .5">25.03.2024
+          </mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <div #textDiv>
+            @let text = 'спасибо вам огромное за тренировки и подстёгивание к достижению новых высот. Первая тренировка после 2х летнего перерыва и мысли: "Куда я попал? Что я здесь делаю? Зачем мне это надо было? Меня больше не пустят" - быстро канула в Лету. Теперь Вы моя ещё одна семья - большая, дружная, веселая. Спасибо за чувство опоры в неудачах на площадке и за разделение радостных моментов в игре. Оксане за ее нервы, терпение, отдачу и энтузиазм. Спасибо за то, что вернули мне любовь к данному виду спорта, вернее сказать - освежили в памяти это чувство. Растем и развиваемся на радость друг друга!' ;
+            @let limit = 250 ;
+            @if (textDiv.classList.contains('expand') || text.length <= limit) {
+              {{ text }}
+            } @else {
+              {{ text | slice: 0:250 }}...
+              <a aria-hidden="true" class="app-bold" (click)="textDiv.classList.toggle('expand')"> Читать далее...</a>
+            }
+          </div>
+        </mat-card-content>
+        <div class="app-flex-grow"></div>
+        <br/>
+        <mat-card-actions align="end">
+          <button mat-flat-button>Оставить отзыв</button>
+        </mat-card-actions>
+      </mat-card>
+
+      <mat-card class="mat-elevation-z0 mat-mdc-elevation-specific">
+        <mat-card-header>
+          <mat-card-title class="mat-display-small">Ближайшие тренировки</mat-card-title>
+        </mat-card-header>
+        <br/>
+        @for (i of [1, 2, 3]; track $index) {
+          <mat-card-content>
+            <div class="app-ellipsis app-flex">
+              <div class="app-ellipsis">
+                <mat-icon><div class="net-icon"></div></mat-icon>
+                <span> Игровая</span>
+              </div>
+              <span [style.flex]="'1 1 auto'"></span>
+              <span style="color: #999"> Средний+</span>
+            </div>
+            <div class="app-flex">
+              <div class="app-ellipsis" style="flex: 1">
+                <mat-icon>place</mat-icon>
+                <span>&nbsp;</span>
+                <a routerLink=".">Ника</a>
+              </div>
+              <div class="app-ellipsis">
+                <mat-icon>access_time</mat-icon>
+                <span> 20:00 - 22:00</span>
+              </div>
+            </div>
+
+            <div class="app-ellipsis" style="flex: 1">
+              <mat-icon>sports</mat-icon>
+              <span> Котов Андрей</span>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 5px">
+              <mat-icon>groups</mat-icon>
+              <div style="flex: 1">
+                <mat-progress-bar mode="determinate" [value]="10 / 12 * 100"/>
+              </div>
+              <div>10 / 12</div>
+            </div>
+
+          </mat-card-content>
+          <mat-card-actions align="end">
+            <button mat-flat-button>
+              <!--            <mat-icon>accessible_forward</mat-icon>-->
+              <span>Записаться</span>
+            </button>
+          </mat-card-actions>
+          @if (!$last) {
+            <mat-divider style="border-top-color: #ddd"/>
+            <br/>
+          }
+        }
+      </mat-card>
+
+    </div>
+    <br/>
+  </mat-sidenav-content>
+</mat-sidenav-container>

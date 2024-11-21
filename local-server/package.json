@@ -1,0 +1,14 @@
+{
+  "name": "dev-server",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "DEBUG=express:* node  --env-file ../.env server.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "express": "^4.21.1",
+    "http-proxy-middleware": "^3.0.3"
+  }
+}

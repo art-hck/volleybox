@@ -1,0 +1,22 @@
+:root {
+  .net-icon {
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    mask: url("/mat-icons/net-icon.svg") no-repeat center;
+  }
+
+  mat-icon.mat-icon {
+    --app-icon-default-size: 24px;
+    font-size: var(--app-icon-size, var(--app-icon-default-size));
+    width: var(--app-icon-size, var(--app-icon-default-size));
+    height: var(--app-icon-size, var(--app-icon-default-size));
+  }
+
+  .mat-mdc-button > .mat-icon,
+  .mat-mdc-unelevated-button > .mat-icon,
+  .mat-mdc-raised-button > .mat-icon,
+  .mat-mdc-outlined-button > .mat-icon {
+    --app-icon-default-size: 1.125rem;
+  }
+}
