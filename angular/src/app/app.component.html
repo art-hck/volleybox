@@ -1,219 +1,32 @@
-@let unreadNotificationsLength = notificationService.unreadNotificationsSignal().length ;
-@if (isPlatformBrowser(platformID)) {
-  @let progress = loadingBarService.value$ | async ;
-  <mat-progress-bar class="app-primary" [value]="progress" [class.complete]="progress === 100"/>
-}
+@let progress = loadingBarService.value$ | async ;
+<mat-progress-bar class="app-primary" [value]="progress" [class.complete]="progress === 100"/>
 
-<!--
-  Обратить внимание что для десктопной версии у сайдбаров нет роутов,
-  по этому backdropClick нет доп действия - он просто закрывает сайдбар (без location.back())
- -->
-<mat-sidenav-container class="mat-drawer-transition" (backdropClick)="notificationsRoute.isActive && menuRoute.isActive && location.back()">
-
-  <!-- App Sidebar -->
+<mat-sidenav-container class="mat-drawer-transition" (backdropClick)="location.back()">
+  <!-- Mobile Sidebar -->
   <mat-sidenav
+    #leftSidebar
     mode="over"
     [autoFocus]="false"
-    [opened]="menuRoute.isActive"
-    (closedStart)="router.navigate([{ outlets: { sidebar: null } }], { replaceUrl: true, queryParamsHandling: 'preserve'})"
+    (closed)="router.navigate(['', { outlets: { sidebar: null } }], { replaceUrl: true, queryParamsHandling: 'preserve'})"
   >
-    <!-- Menu -->
-    <mat-nav-list>
-      <!-- Menu profile -->
-      @let user = authService.user$ | async ;
-      <mat-card appearance="raised" class="mat-mdc-elevation-specific mat-elevation-z0">
-        @if (user) {
-          <mat-card-header>
-            <img matCardAvatar loading="lazy" src="/volleyball-09.jpg" alt="" [style.box-shadow]="'black 0 0 20px'"/>
-            <mat-card-title>{{ user?.name }}</mat-card-title>
-            <mat-card-subtitle>
-              <span class="mat-title-small">Осталось 8 занятий</span>
-            </mat-card-subtitle>
-          </mat-card-header>
-        }
-        <mat-card-actions>
-          @if (user) {
-            <button mat-button>
-              <mat-icon>payment</mat-icon>
-              <span>Купить абонимент</span>
-            </button>
-            <div class="app-flex-grow"></div>
-            <button mat-button (click)="authService.signOut()">
-              <mat-icon>logout</mat-icon>
-              <span>Выход</span>
-            </button>
-          } @else {
-            <button mat-button [routerLink]="[{ outlets: { modal: ['auth'], sidebar: null }}]">
-              <mat-icon>login</mat-icon>
-              <span>Вход</span>
-            </button>
-          }
-        </mat-card-actions>
-      </mat-card>
-
-      <!-- Menu items -->
-      @for (item of menuItems; track $index) {
-        <mat-list-item
-          [routerLink]="linkToOutlet(item.link)"
-          [queryParams]="item.getQueryParams?.()"
-          [queryParamsHandling]="item.getQueryParams ? 'merge' : 'replace'"
-          replaceUrl
-          routerLinkActive
-          #rla="routerLinkActive"
-          [activated]="rla.isActive"
-          [tabIndex]="-1"
-        >
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.title }}</span>
-        </mat-list-item>
-      }
-      <mat-list-item [tabIndex]="-1" (click)="themeService.toggle()">
-        <mat-icon matListItemIcon>dark_mode</mat-icon>
-        <span matListItemTitle>Ночной режим</span>
-        <span class="app-flex-grow"></span>
-
-        <mat-slide-toggle matListItemMeta [style.margin-right.px]="5" tabindex="-1"
-                          [checked]="themeService.theme() === 'dark'"></mat-slide-toggle>
-
-      </mat-list-item>
-    </mat-nav-list>
+    <router-outlet name='sidebar' (activate)="leftSidebar.open()" (deactivate)="leftSidebar.close()"/>
   </mat-sidenav>
 
-  <mat-sidenav-content class="a pp-default-scrollbar">
-    <!-- App toolbar -->
-    <mat-toolbar class="app-primary">
-
-      <!-- Menu toggle -->
-      <button
-        class="app-if-mobile"
-        mat-icon-button
-        routerLinkActive
-        #menuRoute="routerLinkActive"
-        [routerLink]="[{ outlets: { sidebar: ['menu'] }}]"
-        queryParamsHandling="preserve"
-      >
-        <mat-icon>menu</mat-icon>
-      </button>
-
-      <div class="app-if-mobile app-flex-grow"></div>
-
-      <!-- Logo -->
-      <a class="app-logo" mat-button routerLink="/landing">
-        <mat-icon>sports_volleyball</mat-icon>
-        <b>VOLLEY<span>BOX</span></b>
-      </a>
-
-      <div class="app-flex-grow"></div>
-
-      <!-- Desktop menu & theme switcher -->
-      @for (item of menuItems; track $index) {
-        <a
-          class="app-if-desktop mat-title-medium"
-          mat-button
-          routerLinkActive="active"
-          [class.app-if-mobile]="item.hideOnDesktop"
-          [routerLink]="item.link"
-          [queryParams]="item.getQueryParams?.()"
-          [queryParamsHandling]="item.getQueryParams ? 'merge' : 'replace'"
-          [routerLinkActiveOptions]="{queryParams: 'ignored', fragment: 'ignored', matrixParams: 'subset', paths: 'subset'}"
-        >{{ item.title }}</a>
-      }
-
-      <div class="app-if-desktop app-flex-grow"></div>
-      <button class="app-if-desktop" mat-icon-button (click)="themeService.toggle()">
-        <mat-icon>{{ themeService.theme() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
-      </button>
-
-      <!-- Notifications button -->
-      <button class="app-if-desktop" mat-icon-button (click)="notificationsSidenav.open()">
-        <mat-icon [matBadge]="unreadNotificationsLength" [matBadgeHidden]="!unreadNotificationsLength" aria-hidden="false">
-          notifications
-        </mat-icon>
-      </button>
-      <button
-        class="app-if-mobile"
-        mat-icon-button
-        routerLinkActive
-        #notificationsRoute="routerLinkActive"
-        [routerLink]="[{ outlets: { sidebar: ['notifications'] }}]"
-      >
-        <mat-icon [matBadge]="unreadNotificationsLength" [matBadgeHidden]="!unreadNotificationsLength" aria-hidden="false">
-          notifications
-        </mat-icon>
-      </button>
-
-      <!-- Desktop profile button -->
-      @let isSignedIn = authService.isSignedIn$ | async;
-      <button class="app-if-desktop" mat-icon-button [routerLink]="[{ outlets: { modal: isSignedIn ? ['profile', 'me'] : ['auth'] }}]">
-        <mat-icon>{{ isSignedIn ? 'account_circle' : 'login' }}</mat-icon>
-      </button>
-    </mat-toolbar>
-
-    <router-outlet name='modal'/>
-    <router-outlet name='sidebar'/>
+  <mat-sidenav-content>
+    <app-toolbar/>
     <router-outlet/>
-
-
+    <router-outlet name='modal'/>
   </mat-sidenav-content>
+
+  <!-- Right Sidebar -->
   <mat-sidenav
-    #notificationsSidenav
+    #rightSidebar
     mode="over"
-    [opened]="notificationsRoute.isActive"
-    (closedStart)="notificationsRoute.isActive && router.navigate([{ outlets: { sidebar: null } }], { replaceUrl: true })"
     position="end"
-    style="max-width: 360px"
-    [autoFocus]="false"
+    (closed)="router.navigate(['', { outlets: { sidenav: null } }], { replaceUrl: true, queryParamsHandling: 'preserve'})"
+    [style.max-width.px]="360"
   >
-
-    <mat-toolbar style="--mat-toolbar-container-background-color: var(--sys-surface-container);">
-      <div class="mat-title-large">Уведомления</div>
-      <div class="app-flex-grow"></div>
-      <button mat-icon-button (click)="notificationsSidenav.close()">
-        <mat-icon>arrow_forward</mat-icon>
-      </button>
-    </mat-toolbar>
-    <mat-selection-list class="app-notifications">
-      <style>
-        .app-notifications {
-          --mdc-list-list-item-disabled-state-layer-color: transperent;
-          --mdc-list-list-item-disabled-label-text-opacity: .5;
-        }
-      </style>
-      @for (notification of notificationService.notificationsSignal(); track $index) {
-        <mat-list-item
-          style="cursor: pointer"
-          lines="3"
-          [disabled]="!notification.unread"
-          (click)="readNotification(notification); !notificationsRoute.isActive && notificationsSidenav.close()"
-          [routerLink]="linkToOutlet(notification.routerLink)"
-        >
-          <mat-icon matListItemIcon>{{ notification.icon }}</mat-icon>
-          <span matListItemTitle class="mat-title-small">{{ notification.title }}</span>
-          <span class="mat-body-small" style="opacity: .8">{{ notification.description }}</span>
-        </mat-list-item>
-
-        @if (!$last) {
-          <mat-divider style="border-color: var(--sys-surface-dim)"/>
-        }
-      }
-    </mat-selection-list>
-    @if (notificationService.notificationsSignal().length) {
-      <div class="app-flex"
-           style="position: sticky; bottom: 0; background: var(--sys-surface); border-top: 1px var(--sys-surface-variant) solid; padding: 8px;">
-        <button
-          mat-button
-          tabindex="-1"
-          (click)="notificationService.clearNotifications(); notificationsSidenav.close()"
-        >Очистить
-        </button>
-        <div class="app-flex-grow"></div>
-        <button mat-button tabindex="-1">Смотреть все</button>
-      </div>
-    } @else {
-      <div class="app-flex" style=" height: calc(100% - 80px); align-items: center;justify-content: center; opacity: .5;">
-        <span>Уведомлений нет</span>
-      </div>
-    }
+    <router-outlet name='sidenav' (activate)="rightSidebar.open()" (deactivate)="rightSidebar.close()"/>
   </mat-sidenav>
 </mat-sidenav-container>
 
@@ -230,16 +43,16 @@
 
 </ng-template>
 <ng-template #installAppTpl let-snackBarRef="snackBarRef" let-event="event">
-    <div class="app-flex">
-      <div class="app-flex-grow app-flex app-align-items-center" [style.gap.px]="15">
-        <mat-icon>install_mobile</mat-icon>
-        <span>В приложении<br/><b class="app-bold">Volleybox</b> удобнее!</span>
-      </div>
-      <div class="app-flex">
-        <button mat-button matSnackBarAction (click)="snackBarRef.dismiss(); event.prompt()">Открыть</button>
-        <button [style.margin-right.px]="-15" mat-icon-button (click)="snackBarRef.dismiss()">
-          <mat-icon class="app-neutral-color">close</mat-icon>
-        </button>
-      </div>
+  <div class="app-flex">
+    <div class="app-flex-grow app-flex app-align-items-center" [style.gap.px]="15">
+      <mat-icon>install_mobile</mat-icon>
+      <span>В приложении<br/><b class="app-bold">Volleybox</b> удобнее!</span>
     </div>
+    <div class="app-flex">
+      <button mat-button matSnackBarAction (click)="snackBarRef.dismiss(); event.prompt()">Открыть</button>
+      <button [style.margin-right.px]="-15" mat-icon-button (click)="snackBarRef.dismiss()">
+        <mat-icon class="app-neutral-color">close</mat-icon>
+      </button>
+    </div>
+  </div>
 </ng-template>

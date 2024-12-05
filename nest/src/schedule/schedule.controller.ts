@@ -1,12 +1,11 @@
-import { Controller, Get, Param, Post, Query, Request, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
-import { ScheduleRequestTdo } from './dto/schedule-request-tdo';
+import { Controller, Get, Param, Post, Query, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
+import { ScheduleRequest } from './model/schedule-request';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { Token } from '../auth/decorator/token-mapping.decorator';
-import { TokenPayload } from '../auth/service/token.service';
 import { ScheduleService } from './schedule.service';
-import { eventLevels } from './mocks/event-levels';
-import { eventPlaces } from './mocks/event-places';
-import { eventTypes } from './mocks/event-types';
+import { TokenPayload } from '../auth/model/token-payload';
+import { EventInstanceWithMembers } from './model/event-instance';
+import { Event, EventWithMembers } from './model/event';
 
 @Controller('api/schedule')
 export class ScheduleController {
@@ -19,40 +18,40 @@ export class ScheduleController {
       transformOptions: { enableImplicitConversion: true },
     }),
   )
-  async schedule(@Query() { dateFrom, dateTo }: ScheduleRequestTdo, @Request() request: any, @Token() token?: TokenPayload) {
-    return this.service.getSchedule(dateFrom, dateTo, token?.user.id);
+  async schedule(@Query() { dateFrom, dateTo }: ScheduleRequest) {
+    return this.service.getSchedule(dateFrom, dateTo);
   }
 
-  @Get('levels')
-  getEventLevels() {
-    return eventLevels;
+  @Get('skills')
+  getEventSkills(): Promise<Event['skill'][]> {
+    return this.service.eventSkills();
   }
 
   @Get('places')
-  getEventPlaces() {
-    return eventPlaces;
+  getEventPlaces(): Promise<Event['place'][]> {
+    return this.service.eventPlaces();
   }
 
   @Get('types')
-  getEventTypes() {
-    return eventTypes;
+  getEventTypes(): Promise<Event['type'][]> {
+    return this.service.eventTypes();
   }
 
   @Get(':id')
-  async getEvent(@Param('id') id: string) {
-    const eventInstance = await this.service.getEventInstanceById(id);
-    return await this.service.getEventByInstance(eventInstance);
+  async getEvent(@Param('id') id: string): Promise<EventWithMembers> {
+    const eventInstance = await this.service.getEventInstanceById(id, EventInstanceWithMembers);
+    return { ...(await this.service.getEventTemplateById(eventInstance.templateId)), ...eventInstance };
   }
 
   @UseGuards(AuthGuard)
   @Post(':id/signIn')
   async sign(@Param('id') id: string, @Token() token: TokenPayload) {
-    await this.service.signIn(id, token.user);
+    await this.service.signIn(id, token.user.id);
   }
 
   @UseGuards(AuthGuard)
   @Post(':id/signOut')
-  async signOut(@Param('id') id: string, @Token() token: TokenPayload) {
-    await this.service.signOut(id, token.user.id);
+  async signOut(@Param('id') id: string, @Token() { user }: TokenPayload) {
+    await this.service.signOut(id, user.id);
   }
 }

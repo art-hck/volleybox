@@ -1,0 +1,96 @@
+@let isTablet = themeService.isTablet$ | async ;
+@let user = user$ | async ;
+@if (user) {
+  <ng-template appOpenMatDialogFromTemplate width="1100px" (close)="close()">
+    <mat-toolbar>
+      <button mat-icon-button mat-dialog-close class="app-responsive-modal-back">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <img src="/volleyball-09.jpg" style="width: 40px; height: 40px; object-fit: cover; border-radius: 40px" alt=""/>
+      <div>
+        <div class="mat-title-medium"><span>{{ user | username }}</span></div>
+        <div class="mat-body-medium app-neutral-color">
+          <span>Либеро</span>
+        </div>
+      </div>
+
+      <div class="app-flex-grow"></div>
+      <button mat-icon-button mat-dialog-close class="app-responsive-modal-close">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-toolbar>
+    <mat-sidenav-container style="--mat-list-active-indicator-shape: 0">
+      <mat-sidenav
+        [class.mat-drawer-side]="!isTablet"
+        [mode]="isTablet ? 'over' :'side'"
+        style="max-width: 360px"
+        opened
+      >
+        <mat-nav-list>
+          <mat-list-item>
+            <mat-icon matListItemIcon>badge</mat-icon>
+            <span matListItemTitle class="mat-title-small">Данные профиля</span>
+          </mat-list-item>
+          <mat-list-item>
+            <mat-icon matListItemIcon>emoji_events</mat-icon>
+            <span matListItemTitle class="mat-title-small">Достижения</span>
+          </mat-list-item>
+          <mat-list-item>
+            <mat-icon matListItemIcon>receipt_long</mat-icon>
+            <span matListItemTitle class="mat-title-small">Абонементы</span>
+          </mat-list-item>
+
+        </mat-nav-list>
+      </mat-sidenav>
+
+
+      <mat-sidenav-content>
+        <router-outlet/>
+
+          <div class="app-responsive-modal-container">
+            @let userInfo = userInfo$ | async ;
+            @if (userInfo?.subscriptions?.length) {
+              <h2 class="mat-title-large">Абонементы</h2>
+              @for (subscription of userInfo?.subscriptions; track subscription.id) {
+                <div class="mat-body-medium">
+                  <span class="app-neutral-color">#{{ $index + 1 }}</span>
+                  <span class="app-bold"> {{ subscription.eventTypeIds.join(', ') }}</span>.
+                  <span> Остаток {{ subscription.amount - subscription.eventIds.length }} из {{ subscription.amount }}
+                    . Действует до {{ subscription.expired | date }}</span>
+                </div>
+              }
+            }
+
+            <style>
+              .app-responsive-modal-container {
+                height: calc(100% - var(--app-toolbar-height));
+              }
+
+              .construction {
+                flex-direction: column;
+                color: var(--sys-surface-dim);
+                min-height: calc(100% - 57px);
+                --app-icon-size: 128px;
+              }
+            </style>
+            <div class="construction app-flex app-align-items-center app-justify-content-center" style="">
+              <br/><br/><br/><br/>
+              <mat-icon style="">construction</mat-icon>
+              <div class="mat-display-small">В разработке</div>
+              <br/><br/><br/><br/>
+            </div>
+
+            <!--    <div class="app-responsive-modal-footer app-justify-content-flex-end">-->
+
+            <!--      <button mat-button (click)="signOut()">-->
+            <!--        <mat-icon>logout</mat-icon>-->
+            <!--        <span>Выход</span>-->
+            <!--      </button>-->
+            <!--    </div>-->
+          </div>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+
+
+  </ng-template>
+}

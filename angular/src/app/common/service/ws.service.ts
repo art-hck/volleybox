@@ -1,33 +1,38 @@
-import { Injectable } from '@angular/core';
-import { io, Socket } from 'socket.io-client';
+import { inject, Injectable } from '@angular/core';
+import { io } from 'socket.io-client';
 import { filter, map, Observable, ReplaySubject } from 'rxjs';
-import { WsPayload, WsPayloadTypes } from '@nest/src/notification/models/ws-payload';
+import { WsPayload } from '@nest/src/notification/model/ws-payload';
+import { DOCUMENT } from '@angular/common';
+
+interface Incoming<K extends keyof WsPayload = keyof WsPayload> {
+  event: K;
+  message: WsPayload[K];
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class WsService {
-  #socket?: Socket;
-  readonly #stream$ = new ReplaySubject<WsPayload>(1);
+  readonly #socket = io(inject(DOCUMENT).location.origin.replace(/^http/, 'ws'), { path: '/ws', autoConnect: false });
+  readonly #incoming$ = new ReplaySubject<Incoming>(1);
 
-  get connected() {
-    return !!this.#socket?.connected;
+  constructor() {
+    this.#socket.onAny((event, message) => this.#incoming$.next({ event, message }));
   }
 
-  connect(token: string) {
-    this.#socket = io(location.origin.replace(/^http/, 'ws').replace(location.port, '3000'), { auth: { token } });
-    this.#socket.onAny((event, message) => this.#stream$.next({ event, message }));
-    this.#socket.once("connect_error", (err) => {
-      console.log(err);
-      console.log(`connect_error due to ${err.message}`);
-    });
+  connect(token: string): void {
+    this.#socket.auth = { token };
+    this.#socket.connect();
   }
 
-  disconnect() {
-    this.#socket?.disconnect();
+  disconnect(): void {
+    this.#socket.disconnect();
   }
 
-  listen<T>(event: keyof WsPayloadTypes): Observable<T> {
-    return this.#stream$.pipe(filter((s) => s.event === event), map(s => s.message as T));
+  listen<T extends keyof WsPayload>(event: T): Observable<WsPayload[T]> {
+    return this.#incoming$.pipe(
+      filter((incoming): incoming is Incoming<T> => incoming.event === event),
+      map(incoming => incoming.message)
+    );
   }
 }

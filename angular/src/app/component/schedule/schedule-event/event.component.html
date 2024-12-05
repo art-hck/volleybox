@@ -1,24 +1,29 @@
-<ng-template appOpenMatDialogFromTemplate width="700px" (close)="router.navigate(['schedule'], { queryParamsHandling: 'preserve' })">
-  @let event = event$ | async ;
-  @if (event) {
+@let event = event$ | async ;
+@if (event) {
+  <ng-template appOpenMatDialogFromTemplate width="700px" (close)="router.navigate(['schedule'], { queryParamsHandling: 'preserve' })">
     <mat-toolbar>
       <button mat-icon-button mat-dialog-close class="app-if-mobile">
         <mat-icon>arrow_back</mat-icon>
       </button>
 
-      <div>
-        <div class="mat-title-medium"><span>Тренировка {{event.date | date}}</span></div>
-        <div class="mat-body-medium app-neutral-color" [ngPlural]="event.members.length">
+      <div style="flex: 1 1" class="app-ellipsis">
+        <div class="mat-title-medium app-ellipsis">
+          <span>{{event.type.shortName}} {{event.date | humanizeDate: 'd MMMM'}}</span>
+        </div>
+        <div class="mat-body-medium app-neutral-color">
         <span>
-          {{ event.members.length }}
-          <ng-template ngPluralCase="one">участник</ng-template>
-          <ng-template ngPluralCase="few">участника</ng-template>
-          <ng-template ngPluralCase="other">участников</ng-template>
+          {{ event.place.name }}, в {{ event.date | date: 'HH:mm' }}
         </span>
         </div>
+<!--        <div class="mat-body-medium app-neutral-color" [ngPlural]="event.members.length">-->
+<!--        <span>-->
+<!--          {{ event.members.length }}-->
+<!--          <ng-template ngPluralCase="one">участник</ng-template>-->
+<!--          <ng-template ngPluralCase="few">участника</ng-template>-->
+<!--          <ng-template ngPluralCase="other">участников</ng-template>-->
+<!--        </span>-->
+<!--        </div>-->
       </div>
-
-      <div class="app-flex-grow"></div>
       <button class="app-if-mobile" mat-icon-button matTooltip="Поделиться" [matTooltipShowDelay]="300" (click)="share()">
         <mat-icon>share</mat-icon>
       </button>
@@ -31,5 +36,5 @@
     <div class="app-responsive-modal-container app-default-scrollbar">
       <router-outlet/>
     </div>
-  }
 </ng-template>
+}

@@ -1,0 +1,87 @@
+@let user = userService.user$ | async;
+
+<mat-toolbar class="app-primary">
+
+  <!-- Menu toggle -->
+  <div class="app-if-mobile">
+    <button mat-icon-button [routerLink]="['', { outlets: { sidebar: ['menu'] }}]" queryParamsHandling="preserve">
+      <mat-icon>menu</mat-icon>
+    </button>
+  </div>
+
+  <!-- Logo -->
+  <div>
+    <a class="app-logo" mat-button routerLink="/landing">
+      <mat-icon>sports_volleyball</mat-icon>
+      <b>VOLLEY<span>BOX</span></b>
+    </a>
+  </div>
+
+  <!-- Desktop menu -->
+  <div class="app-if-desktop app-justify-content-center">
+    @for (item of menu; track $index) {
+      @if (!item.roles || user && hasRole(item.roles, user)) {
+        <a
+          class="mat-title-medium"
+          mat-button
+          routerLinkActive="active"
+          [class.app-if-mobile]="item.hideOnDesktop"
+          [routerLink]="item.link"
+          [queryParams]="item.getQueryParams?.()"
+          [queryParamsHandling]="item.getQueryParams ? 'merge' : 'replace'"
+          [routerLinkActiveOptions]="{exact: true}"
+        >{{ item.title }}</a>
+      }
+    }
+  </div>
+
+  <div class="app-justify-content-flex-end">
+    @if (user) {
+      @let futureEvents = futureEvents$ | async;
+      @if (futureEvents) {
+        <button
+          mat-button class="app-if-desktop filled"
+          [routerLink]="['', { outlets: { sidenav: ['events'] } }]"
+          queryParamsHandling="preserve"
+        >
+          <mat-icon>event</mat-icon>
+          <span class="mat-body-small">
+            @let event = futureEvents[0];
+            @if (event) {
+              {{ event.type.shortName }}
+              {{ event.date | humanizeDate: 'd MMMM' }},
+              {{ event.date | date: 'HH:mm' }}
+            } @else {
+              Вы никуда не записаны
+            }
+            </span>
+        </button>
+      }
+    }
+    <!-- Theme switcher button -->
+    <button class="app-if-desktop" mat-icon-button (click)="themeService.toggle()">
+      <mat-icon>{{ themeService.theme() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
+    </button>
+
+    <!-- Notifications button -->
+    <button mat-icon-button [routerLink]="['', { outlets: { sidenav: ['notifications'] } }]" queryParamsHandling="preserve">
+      <mat-icon [matBadge]="unreadNotifications()" [matBadgeHidden]="!unreadNotifications()" aria-hidden="false">
+        notifications
+      </mat-icon>
+    </button>
+
+    <!-- Desktop account button -->
+    <button class="app-if-desktop" mat-icon-button (click)="openProfileMenu(user)">
+      <mat-icon>{{ user ? 'account_circle' : 'login' }}</mat-icon>
+      <div #profileMenu="matMenuTrigger" [matMenuTriggerFor]="matMenu"></div>
+    </button>
+  </div>
+</mat-toolbar>
+
+<mat-menu #matMenu="matMenu">
+  <ng-template matMenuContent>
+    @if (user) {
+      <app-user-menu [user]="user" (close)="profileMenu.closeMenu()"></app-user-menu>
+    }
+  </ng-template>
+</mat-menu>

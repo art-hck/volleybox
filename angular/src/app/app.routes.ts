@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
-import { appGuard } from './guard/app.guard';
-import { authorizationGuard } from './guard/authorization.guard';
+import { appGuard } from './common/guard/app.guard';
+import { authorizationGuard } from './common/guard/authorization.guard';
 
 export const routes: Routes = [
   {
@@ -43,6 +43,11 @@ export const routes: Routes = [
           }
         ],
       },
+      {
+        path: 'filter',
+        outlet: 'sidebar',
+        children: []
+      },
     ]
   },
   {
@@ -56,26 +61,40 @@ export const routes: Routes = [
     loadComponent: () => import('./component/places/places.component').then(m => m.PlacesComponent)
   },
   {
-    path: 'profile/:id',
+    path: '',
     outlet: 'modal',
+    children: [
+      {
+        path: 'auth',
+        loadComponent: () => import('./component/auth/auth.component').then(m => m.AuthComponent),
+      },
+      {
+        path: 'welcome',
+        loadComponent: () => import('./component/welcome/welcome.component').then(m => m.WelcomeComponent),
+      },
+      {
+        path: 'user/:id',
+        canActivate: [authorizationGuard],
+        runGuardsAndResolvers: 'always',
+        loadComponent: () => import('./component/user/user.component').then(m => m.UserComponent),
+      },
+    ],
+  },
+  {
+    path: 'notifications',
+    outlet: 'sidenav',
+    loadComponent: () => import('./component/notifications/notifications.component').then(m => m.NotificationsComponent),
+  },
+  {
+    path: 'events',
+    outlet: 'sidenav',
+    loadComponent: () => import('./component/user-events/user-events.component').then(m => m.UserEventsComponent),
     canActivate: [authorizationGuard],
-    runGuardsAndResolvers: 'always',
-    loadComponent: () => import('./component/profile/profile.component').then(m => m.ProfileComponent),
   },
   {
-    path: 'auth',
-    outlet: 'modal',
-    loadComponent: () => import('./component/auth/auth.component').then(m => m.AuthComponent),
-  },
-  {
-    path: 'welcome',
-    outlet: 'modal',
-    loadComponent: () => import('./component/welcome/welcome.component').then(m => m.WelcomeComponent),
-  },
-  {
-    path: ':sidebarName',
+    path: 'menu',
     outlet: 'sidebar',
-    children: []
+    loadComponent: () => import('./common/component/sidebar-menu/sidebar-menu.component').then(m => m.SidebarMenuComponent),
   },
   {
     path: '**', pathMatch: 'full', redirectTo: '/'

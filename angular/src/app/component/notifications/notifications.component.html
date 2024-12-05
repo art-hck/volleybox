@@ -1,0 +1,50 @@
+<mat-toolbar style="--mat-toolbar-container-background-color: var(--sys-surface-container);">
+  <div class="mat-title-large">Уведомления</div>
+  <div class="app-flex-grow"></div>
+  <button mat-icon-button (click)="sidenav.close()" queryParamsHandling="preserve">
+    <mat-icon>arrow_forward</mat-icon>
+  </button>
+</mat-toolbar>
+<mat-selection-list class="app-notifications">
+  <style>
+    .app-notifications {
+      --mdc-list-list-item-disabled-state-layer-color: transperent;
+      --mdc-list-list-item-disabled-label-text-opacity: .5;
+    }
+  </style>
+  @for (notification of notificationService.notificationsSignal(); track $index) {
+    <mat-list-item
+      style="cursor: pointer"
+      lines="3"
+      [disabled]="!notification.unread"
+      (click)="readNotification(notification)"
+      [routerLink]="notification.routerLink"
+      queryParamsHandling="preserve"
+    >
+      <mat-icon matListItemIcon>{{ notification.icon }}</mat-icon>
+      <span matListItemTitle class="mat-title-small">{{ notification.title }}</span>
+      <span class="mat-body-small" style="opacity: .8">{{ notification.description }}</span>
+    </mat-list-item>
+
+    @if (!$last) {
+      <mat-divider style="border-color: var(--sys-surface-dim)"/>
+    }
+  }
+</mat-selection-list>
+@if (notificationService.notificationsSignal().length) {
+  <!--      <div class="app-flex"-->
+    <!--           style="position: sticky; bottom: 0; background: var(&#45;&#45;sys-surface); border-top: 1px var(&#45;&#45;sys-surface-variant) solid; padding: 8px;">-->
+    <!--        <button-->
+    <!--          mat-button-->
+    <!--          tabindex="-1"-->
+    <!--          (click)="notificationService.clearNotifications(); notificationsSidenav.close()"-->
+    <!--        >Очистить-->
+    <!--        </button>-->
+    <!--        <div class="app-flex-grow"></div>-->
+    <!--        <button mat-button tabindex="-1">Смотреть все</button>-->
+    <!--      </div>-->
+} @else {
+  <div class="app-flex" style=" height: calc(100% - 80px); align-items: center;justify-content: center; opacity: .5;">
+    <span>Уведомлений нет</span>
+  </div>
+}

@@ -1,0 +1,49 @@
+@let user = userService.user$ | async;
+
+<mat-nav-list>
+  <!-- User -->
+  <app-sidebar-menu-user/>
+
+  <!-- Menu items -->
+  @for (item of menu(); track $index) {
+    @if (!item.roles || user && hasRole(item.roles, user)) {
+      <mat-list-item
+        [routerLink]="item.link"
+        [queryParams]="item.getQueryParams?.()"
+        [queryParamsHandling]="item.getQueryParams ? 'merge' : 'replace'"
+        (click)="sidenav.close()"
+        replaceUrl
+        routerLinkActive
+        [routerLinkActiveOptions]="{exact: true}"
+        #rla="routerLinkActive"
+        [activated]="rla.isActive"
+      >
+        <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+        <span matListItemTitle>
+          {{ item.title }}
+          @if (item.description) {
+            <br/>
+            <span class="mat-body-small app-neutral-color">{{ item.description }}</span>
+          }
+        </span>
+        @if (item.counter !== undefined) {
+          <div matListItemMeta [style.margin-right.px]="12">
+            <span class="app-chip mat-label-medium">{{ item.counter }}</span>
+          </div>
+        }
+      </mat-list-item>
+      @if (item.divider) {
+        <mat-divider style="margin: 8px -8px; border-color: var(--sys-surface-dim)"/>
+      }
+    }
+  }
+  <mat-divider style="margin: 8px -8px; border-color: var(--sys-surface-dim)"/>
+  <mat-list-item (click)="themeService.toggle()">
+    <mat-icon matListItemIcon>dark_mode</mat-icon>
+    <span matListItemTitle>Ночной режим</span>
+    <span class="app-flex-grow"></span>
+
+    <mat-slide-toggle matListItemMeta [style.margin-right.px]="5" [checked]="themeService.theme() === 'dark'"></mat-slide-toggle>
+
+  </mat-list-item>
+</mat-nav-list>

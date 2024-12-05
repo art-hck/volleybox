@@ -10,4 +10,13 @@
   &.app-primary {
     --mat-badge-background-color: var(--sys-primary);
   }
+
+  &.app-neutral {
+    --mat-badge-background-color: var(--sys-neutral);
+  }
+
+  //&.app-white {
+  //  --mat-badge-background-color: var(--mat-toolbar-container-text-color);
+  //  --mat-badge-text-color: #444;
+  //}
 }

@@ -5,9 +5,8 @@ import * as vapid from './json/vapid.json';
 import { android, chrome } from './json/chrome.cred.json';
 import { NotificationService } from './notification.service';
 import { Token } from '../auth/decorator/token-mapping.decorator';
-import { TokenPayload } from '../auth/service/token.service';
-import { notifications } from './mock/notifications';
 import { AuthGuard } from '../auth/guard/auth.guard';
+import { TokenPayload } from '../auth/model/token-payload';
 
 @Controller('api/notification')
 export class NotificationController {
@@ -16,18 +15,13 @@ export class NotificationController {
   }
 
   @Get() notifications(@Token() token?: TokenPayload) {
-    return token?.user.id ? this.notificationService.getByUserId(token?.user.id) : [];
-  }
-
-  // @TODO: remove
-  @Get('all') all() {
-    return notifications;
+    return token ? this.notificationService.getByUserId(token.user.id) : [];
   }
 
   @UseGuards(AuthGuard)
   @Post(':id/read')
-  async read(@Param('id') id: string, @Token() token: TokenPayload) {
-    await this.notificationService.markAsRead(token.user.id, id);
+  async read(@Param('id') id: string, @Token() { user }: TokenPayload) {
+    await this.notificationService.markAsRead(user.id, id);
   }
 
   @Get('send/chrome')

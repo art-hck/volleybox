@@ -143,8 +143,8 @@ mat-toolbar {
         }
       }
 
+      cursor: pointer;
       &-content {
-        cursor: pointer;
         padding: 10px;
         -webkit-tap-highlight-color: color-mix(in srgb, var(--sys-primary) 12%, transparent);
 
@@ -165,7 +165,7 @@ mat-toolbar {
     }
   }
 
-  //&-item-level {
+  //&-item-skill {
   //  display: inline-block;
   //  border-radius: 5px;
   //  line-height: 20px;
@@ -180,10 +180,10 @@ mat-toolbar {
   //    margin: 0 0 0 -2px;
   //  }
   //
-  //  $colors: (level-beginner: #7b9695, level-beginnerPlus: #ab8a75, level-advanced: #ff8e36, level-advancedPlus: #e80074);
+  //  $colors: (skill-beginner: #7b9695, skill-beginnerPlus: #ab8a75, skill-advanced: #ff8e36, skill-advancedPlus: #e80074);
   //
-  //  @each $level, $color in $colors {
-  //    &.#{$level} {
+  //  @each $skill, $color in $colors {
+  //    &.#{$skill} {
   //      background: $color;
   //    }
   //  }

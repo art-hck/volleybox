@@ -18,7 +18,7 @@ import { CommonModule } from '@angular/common';
 import { intervalToDuration } from 'date-fns';
 import { A11yModule } from '@angular/cdk/a11y';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AuthService } from './auth.service';
+import { AuthService } from '../../common/service/auth.service';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { PhoneControlComponent } from '../../common/component/phone-control/phone-control.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,8 +27,6 @@ import { MatDialogTemplateDirective } from '../../common/directive/mat-dialog-te
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ObjectKeysPipe } from '../../common/pipe/object-keys.pipe';
 import { MatModule } from '../../common/module/mat.module';
-import { LocalstorageService } from '../../common/service/localstorage.service';
-import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-auth',
@@ -77,8 +75,6 @@ export class AuthComponent {
   readonly router = inject(Router);
   readonly authService = inject(AuthService);
   readonly #matSnackBar = inject(MatSnackBar);
-  readonly #storage = inject(LocalstorageService);
-  readonly #dialog = inject(MatDialog);
   readonly phoneInput = viewChild<PhoneControlComponent>('phoneInput');
 
   constructor() {
@@ -89,14 +85,8 @@ export class AuthComponent {
       filter(Boolean),
       takeUntilDestroyed()
     ).subscribe(() => {
-      this.router.navigate([{ outlets: { modal: null } }]).then(() => {
-        // if (this.#storage.getItem('firstAuth') !== '0') {
-        //   this.#dialog.open(WelcomeComponent, { width: '800px', autoFocus: false });
-        //   this.#storage.setItem('firstAuth', "0");
-        // } else {
-          this.#matSnackBar.open('Успешная авторизация', '', { duration: 1000, verticalPosition: 'top' });
-        // }
-      });
+      this.#matSnackBar.open('Успешная авторизация', '', { duration: 1000, verticalPosition: 'top' });
+      this.router.navigate(['', { outlets: { modal: null } }], { queryParamsHandling: 'preserve' });
     });
   }
 
@@ -127,6 +117,6 @@ export class AuthComponent {
 
   cancel() {
     this.authService.cancelAuth$.next();
-    this.router.navigate([{ outlets: { modal: null } }]);
+    this.router.navigate(['', { outlets: { modal: null } }], { queryParamsHandling: 'preserve' });
   }
 }

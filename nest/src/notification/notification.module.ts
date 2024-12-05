@@ -6,6 +6,6 @@ import { NotificationGateway } from './notification.gateway';
 @Module({
   controllers: [NotificationController],
   providers: [NotificationService, NotificationGateway],
-  exports: [NotificationService],
+  exports: [NotificationService, NotificationGateway],
 })
 export class NotificationModule {}

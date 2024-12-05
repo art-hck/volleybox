@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, input, Input, output, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { CommonModule } from "@angular/common";
 import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
 import { ScheduleFilterService } from './schedule-filter.service';
@@ -27,7 +27,7 @@ export class ScheduleFilterComponent {
   readonly form = this.fb.nonNullable.group({
     type: [[] as string[]],
     coach: [[] as string[]],
-    level: [[] as string[]],
+    skill: [[] as string[]],
     place: [[] as string[]],
   });
 
@@ -62,7 +62,7 @@ export class ScheduleFilterComponent {
   }
 
   submit() {
-    this.#router.navigate([{ outlets: { sidebar: null } }], {
+    this.#router.navigate(['/schedule', { outlets: { sidebar: null } }], {
       queryParams: this.form.value,
       replaceUrl: true,
       queryParamsHandling: 'merge'
@@ -74,7 +74,7 @@ export class ScheduleFilterComponent {
   }
 
   reset() {
-    this.#router.navigate([{ outlets: { sidebar: null } }], {
+    this.#router.navigate(['/schedule', { outlets: { sidebar: null } }], {
       queryParams: Object.keys(this.form.value).reduce((acc, k) => ({ ...acc, [k]: null }), {}),
       replaceUrl: true,
       queryParamsHandling: 'merge'

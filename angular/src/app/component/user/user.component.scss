@@ -1,0 +1,6 @@
+mat-sidenav-content {
+  @media screen and (min-width: 600px) {
+    height: calc(90vh - var(--app-toolbar-height));
+  }
+}
+

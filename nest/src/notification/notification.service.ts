@@ -1,41 +1,40 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import { Notification } from './models/notification';
-import { notifications } from './mock/notifications';
+import { Notification } from './model/notification';
 import { NotificationGateway } from './notification.gateway';
-import { NotFoundException } from '@nestjs/common/exceptions/not-found.exception';
-import { User } from '../user/models/user';
+import { User } from '../user/model/user';
+import { NotificationRepository } from '../prisma/repo/notification.repository';
 
 @Injectable()
 export class NotificationService {
-  constructor(private readonly authGateway: NotificationGateway) {}
+  constructor(
+    private readonly gateway: NotificationGateway,
+    private readonly repo: NotificationRepository,
+  ) {}
 
   async find(id: Notification['id']) {
-    const notification = notifications.find(n => n.id === id);
-    if (!notification) throw new NotFoundException();
-    return notification;
+    return this.repo.findUnique({ id });
   }
 
   async getByUserId(userId: User['id']) {
-    return notifications.filter(n => n.userId === userId);
+    return this.repo.findMany({ userId });
   }
 
-  push(notification: Omit<Notification, 'id' | 'unread'>) {
-    const message = {
-      id: Math.random().toString(16).slice(2),
-      unread: true,
-      ...notification,
-    };
-    notifications.unshift(message);
-    this.authGateway.send(message.userId, { event: 'notification', message });
+  async push({ userId, ...data }: Omit<Notification, 'id' | 'unread' | 'date'>) {
+    const notification = await this.repo.create({
+      user: { connect: { id: userId } },
+      ...data,
+    });
+
+    this.gateway.emit(notification.userId, 'notification', notification);
   }
 
   pushWelcome(userId: User['id']) {
     this.push({
-      userId: userId,
+      userId,
       title: 'Вперёд, к новым достижениям!',
       description: 'Тут небольшой гайд как у нас всё устроено :) Не стесняйся писать нам в telegram!',
       icon: 'emoji_events',
-      routerLink: [{ outlets: { modal: ['welcome'], sidebar: null } }],
+      routerLink: ['', { outlets: { modal: ['welcome'] } }],
     });
   }
 

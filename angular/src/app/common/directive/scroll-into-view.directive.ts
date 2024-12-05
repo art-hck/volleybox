@@ -1,4 +1,4 @@
-import { Directive, effect, ElementRef, inject, input, output, PLATFORM_ID } from '@angular/core';
+import { Directive, effect, ElementRef, inject, input, output, PLATFORM_ID, untracked } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 
 @Directive({
@@ -16,10 +16,11 @@ export class ScrollIntoViewDirective {
   constructor() {
     effect(() => {
       if (this.appScrollIntoView() && this.isBrowser) {
-        const containerRect = this.#getScrollParent(this.el.nativeElement)?.getBoundingClientRect();
+        const scrollParent = this.#getScrollParent(this.el.nativeElement);
+        const containerRect = scrollParent?.getBoundingClientRect();
         const elRect = this.el.nativeElement.getBoundingClientRect();
         if (containerRect && containerRect.height < elRect.top - containerRect.top) {
-          this.el.nativeElement.scrollIntoView({ behavior: this.behavior() });
+          scrollParent?.scroll({ top: elRect.top, behavior: untracked(() => this.behavior()) });
         }
 
         this.scrollIntoView.emit();

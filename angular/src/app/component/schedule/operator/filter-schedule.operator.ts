@@ -1,5 +1,5 @@
 import { map } from 'rxjs';
-import { Event } from '@nest/src/schedule/models/event';
+import { Event } from '@nest/src/schedule/model/event';
 
 import { ScheduleFilterParams } from "../schedule-filter/schedule-filter-params";
 
@@ -7,7 +7,7 @@ export const filterSchedule = map<[Event[], Partial<ScheduleFilterParams>], Even
   return schedule.filter(item =>
     (!filter.type?.length || filter.type.includes(item.type.id)) &&
     (!filter.coach?.length || item.coach && filter.coach.includes(item.coach.id)) &&
-    (!filter.level?.length || filter.level.includes(item.level.id)) &&
+    (!filter.skill?.length || filter.skill.includes(item.skill.id)) &&
     (!filter.place?.length || filter.place.includes(item.place.id))
   );
 });

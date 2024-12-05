@@ -1,6 +1,6 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Notification } from '@nest/src/notification/models/notification';
+import { Notification } from '@nest/src/notification/model/notification';
 import { tap } from 'rxjs';
 import { WsService } from './ws.service';
 
@@ -12,10 +12,9 @@ export class NotificationService {
   readonly #ws = inject(WsService);
 
   readonly notificationsSignal = signal<Notification[]>([]);
-  readonly unreadNotificationsSignal = computed(() => this.notificationsSignal().filter(i => i.unread));
 
   constructor() {
-    this.#ws.listen<Notification>('notification').subscribe(item => this.notificationsSignal.update(items => [item, ...items]));
+    this.#ws.listen('notification').subscribe(item => this.notificationsSignal.update(items => [item, ...items]));
   }
 
   getNotifications() {

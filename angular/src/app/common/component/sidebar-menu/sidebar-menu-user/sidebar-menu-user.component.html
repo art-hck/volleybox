@@ -1,0 +1,51 @@
+@let user = userService.user$ | async;
+<!-- User -->
+<mat-card appearance="raised" class="mat-mdc-elevation-specific mat-elevation-z0">
+  <mat-card-header>
+    @if (user && user.avatar) {
+      <img matCardAvatar class="avatar" src="/volleyball-09.jpg" alt=""/>
+    }
+    @if (user && !user.avatar) {
+      <div matCardAvatar class="mat-title-medium app-flex app-align-items-center app-justify-content-center" [style.background-color]="user.id | stringToColor">
+        {{ (user | username | abbreviation | uppercase) }}
+      </div>
+    }
+
+    <mat-card-title class="app-ellipsis mat-title-large">{{ user ? (user | username) : 'Войдите в профиль' }}</mat-card-title>
+    <mat-card-subtitle class="mat-body-medium">
+      @if (user) {
+        <span>{{ (user.gameRoles | gameRoleName)?.join(', ') }}</span>
+
+        <div class="app-awards">
+          <mat-icon matTooltip="2 место в турнире 10.04.2024">military_tech</mat-icon>
+          <mat-icon matTooltip="Первое место в 4 лиге ЛВЛ 2022">emoji_events</mat-icon>
+          <mat-icon matTooltip="Респект за боевой настрой от Черемисина О.">favorite</mat-icon>
+<!--          <mat-icon>stars</mat-icon>-->
+          <mat-icon matTooltip="Всегда в прервых рядах">rocket_launch</mat-icon>
+          @let count = '9+';
+          <mat-icon class="more"><div class="mat-label-medium">{{ count }}</div></mat-icon>
+        </div>
+      } @else {
+        <span>Вы сможете записываться на тренировки и многое другое!</span>
+      }
+    </mat-card-subtitle>
+  </mat-card-header>
+
+  <mat-card-actions>
+    @if (user) {
+      <button mat-button (click)="sidenav.close()">
+        <mat-icon>settings</mat-icon>
+        <span>Настройки</span>
+      </button>
+      <div class="app-flex-grow"></div>
+      <button mat-button (click)="authService.signOut()">
+        <mat-icon>logout</mat-icon>
+        <span>Выход</span>
+      </button>
+    } @else {
+      <button mat-button [routerLink]="['', { outlets: { modal: ['auth'] }}]" (click)="sidenav.close()">
+        <mat-icon style="--app-icon-size: 22px">login</mat-icon>&nbsp;Войти
+      </button>
+    }
+  </mat-card-actions>
+</mat-card>

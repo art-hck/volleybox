@@ -1,7 +1,7 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { TokenService } from '../service/token.service';
-import { RequestWithToken } from '../models/request-with-token';
+import { RequestWithToken } from '../model/request-with-token';
 
 /**
  * Если есть токен - проверяет валидность и записывает его данные в request.tokenPayload. Если нет - пропускает.

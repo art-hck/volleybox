@@ -1,12 +1,9 @@
 import { Injectable } from '@nestjs/common';
-import { User } from '../../user/models/user';
 import * as jwt from 'jsonwebtoken';
-import { JsonWebTokenError, JwtPayload } from 'jsonwebtoken';
+import { JsonWebTokenError } from 'jsonwebtoken';
 import { ConfigService } from '@nestjs/config';
 import { UnauthorizedException } from '@nestjs/common/exceptions/unauthorized.exception';
-import { WsException } from '@nestjs/websockets';
-
-export type TokenPayload = { user: User } & JwtPayload;
+import { TokenPayload } from '../model/token-payload';
 
 @Injectable()
 export class TokenService {
@@ -17,24 +14,24 @@ export class TokenService {
 
   constructor(private configService: ConfigService) {}
 
-  sign(user: User) {
-    const token = jwt.sign({ user }, this.JWT_SECRET, { expiresIn: this.JWT_EXP });
-    const refresh_token = jwt.sign({ user }, this.JWRT_SECRET, { expiresIn: this.JWRT_EXP });
+  sign(user: TokenPayload['user']) {
+    const { id, roles } = user;
+    const token = jwt.sign({ user: { id, roles } }, this.JWT_SECRET, { expiresIn: this.JWT_EXP });
+    const refresh_token = jwt.sign({ user: { id, roles } }, this.JWRT_SECRET, { expiresIn: this.JWRT_EXP });
     return { token, refresh_token };
   }
 
   renew(refreshToken: string) {
-    const token = this.verifyRefresh(refreshToken);
-    return this.sign(token.user);
+    const { user } = this.verifyRefresh(refreshToken);
+    return this.sign(user);
   }
 
-  verify(token: string, isWs?: boolean) {
+  verify(token: string) {
     try {
       return jwt.verify(token, this.JWT_SECRET) as TokenPayload;
     } catch (e) {
       if (e instanceof JsonWebTokenError) {
-        if (isWs) throw new WsException(e);
-        else throw new UnauthorizedException(e);
+        throw new UnauthorizedException(e);
       } else throw e;
     }
   }

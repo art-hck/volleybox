@@ -3,7 +3,7 @@
     <h1 class="mat-display-large" style="text-align: center;">Абонементы</h1>
 
     <mat-tab-group class="app-if-mobile">
-      @for (price of allPrices; track $index) {
+      @for (price of allPrices$ | async; track $index) {
         <mat-tab style="min-width: 70px">
           <ng-template mat-tab-label>
             <mat-icon>{{ price.icon }}</mat-icon>
@@ -14,13 +14,13 @@
     </mat-tab-group>
     <div class="app-if-desktop">
       <div class="app-flex" style="gap: 15px; justify-content: center">
-        @for (price of prices; track $index) {
+        @for (price of prices$ | async; track $index) {
           <ng-container *ngTemplateOutlet="card; context: {price: price, i:$index}"/>
         }
       </div>
       <h2 class="mat-display-small app-text-center">Специальные занятия</h2>
       <div class="app-flex" style="gap: 15px; justify-content: center">
-        @for (price of pricesExtended; track $index) {
+        @for (price of pricesExtended$ | async; track $index) {
           <ng-container *ngTemplateOutlet="card; context: {price: price, i:$index}"/>
         }
       </div>

@@ -1,7 +1,8 @@
-@let event = event$ | async ;
+@let event = event$ | async;
+<!--@let user = user$ | async ;-->
+@let isIn = inIn$ | async;
+
 @if (event) {
-  @let user = user$ | async ;
-  @let isIn = user && event.members.includes(user.id) ;
   @if (event.warning) {
     <div class="app-warn">
       <mat-icon>warning_amber</mat-icon>
@@ -15,8 +16,88 @@
       </div>
     </div>
   }
-  <div class="app-flex flex-column-mobile" style="gap: 20px">
+  <div class="app-flex flex-column-mobile" style="gap: 0 20px">
     <div class="app-flex-grow">
+      @if (!rate.value) {
+        <div class="info">
+          <div class="app-flex app-align-items-center app-if-desktop">
+            <h3 class="mat-body-large">Информация</h3>
+            <div class="app-flex-grow"></div>
+            <button mat-icon-button (click)="showInfo.set(!showInfo())">
+              <mat-icon>{{ showInfo() ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</mat-icon>
+            </button>
+          </div>
+          @if (showInfo()) {
+            <img class="place-image" [src]="event.place.image" alt=""/>
+            <div class="mat-body-medium">
+              <p class="app-flex">
+                <span class="app-neutral-color">Тип</span>
+                <span class="app-info-space"></span>
+                <span> {{ event.type.name }}&nbsp;</span>
+                <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
+                <mat-menu #menu="matMenu">
+                  <div style="padding: 8px 16px">
+                    <div><span class="mat-label-medium">Тренировки бывают 4 типов:</span></div>
+                    <ul class="mat-body-small" style="margin-bottom: 0">
+                      <li><b>Групповая</b> - общая тренировка, направленная на совершенствование техники всех элементов игры как в групповом
+                        взаимодействии,
+                        так и в индивидуальном.
+                      </li>
+                      <li><b>Командная</b> - тренировка, направленная на улучшение командного взаимодействия, отработки игры в амплуа и умении
+                        читать
+                        игру
+                        соперника.
+                      </li>
+                      <li><b>Интенсив</b> - тренировка, направленная на постановку техники верхней передачи у новичков и
+                        исправлению/усовершенствованию
+                        техники у продвинутых любителей.
+                      </li>
+                      <li><b>Игровая</b> - 2 часа игры без тренера</li>
+                    </ul>
+                  </div>
+                </mat-menu>
+              </p>
+              <p class="app-flex">
+                <span class="app-neutral-color">Уровень</span>
+                <span class="app-info-space"></span>
+                <span class="app-schedule-item-skill">{{ event.skill.name }}&nbsp;</span>
+                <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
+              </p>
+              <p class="app-flex">
+                <span class="app-neutral-color">Место</span>
+                <span class="app-info-space"></span>
+                <span> {{ event.place.name }}&nbsp;</span>
+                <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
+              </p>
+              <p class="app-flex">
+                <span class="app-neutral-color">Время</span>
+                <span class="app-info-space"></span>
+                <span> {{ event.date | date: 'HH:mm' }} - {{ event.date | addToDate: { minutes: event.duration } | date: 'HH:mm' }}</span>
+              </p>
+              <p class="app-flex" *ngIf="event.coach">
+                <span class="app-neutral-color">Тренер</span>
+                <span class="app-info-space"></span>
+                <span> {{ event.coach.name }}</span>
+              </p>
+              <p class="app-flex" *ngIf="event.team">
+                <span class="app-neutral-color">Команда</span>
+                <span class="app-info-space"></span>
+                <span> {{ event.team.name }}</span>
+              </p>
+              <p class="app-flex" *ngIf="event.gender === 'female'">
+                <span class="app-neutral-color">Женская тренировка</span>
+                <span class="app-info-space"></span>
+                <span>Да</span>
+              </p>
+              <p class="app-flex" *ngIf="event.gender === 'male'">
+                <span class="app-neutral-color">Мужская тренировка</span>
+                <span class="app-info-space"></span>
+                <span>Да</span>
+              </p>
+            </div>
+          }
+        </div>
+      }
       @if (!(event.date | isFuture) && isIn) {
         <h3 class="mat-body-large app-text-center" [style.margin-bottom]="0">Оценить тренировку</h3>
         <div class="app-flex app-rate">
@@ -58,112 +139,45 @@
           </div>
         }
       }
-      @if (!rate.value) {
-        <div class="info">
-          <div class="app-flex app-align-items-center">
-            <h3 class="mat-body-large">Информация</h3>
-            <div class="app-flex-grow"></div>
-            <button mat-icon-button (click)="showInfo.set(!showInfo())">
-              <mat-icon>{{ showInfo() ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</mat-icon>
-            </button>
-          </div>
-          @if (showInfo()) {
-            <img [src]="event.place.image" style="height: 200px; width: 100%; object-fit: cover" alt=""/>
-            <div class="mat-body-medium">
-              <p class="app-flex">
-                <span class="app-neutral-color">Тип</span>
-                <span class="app-info-space"></span>
-                <span> {{ event.type.name }}&nbsp;</span>
-                <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
-                <mat-menu #menu="matMenu">
-                  <div style="padding: 8px 16px">
-                    <div><span class="mat-label-medium">Тренировки бывают 4 типов:</span></div>
-                    <ul class="mat-body-small" style="margin-bottom: 0">
-                      <li><b>Групповая</b> - общая тренировка, направленная на совершенствование техники всех элементов игры как в групповом
-                        взаимодействии,
-                        так и в индивидуальном.
-                      </li>
-                      <li><b>Командная</b> - тренировка, направленная на улучшение командного взаимодействия, отработки игры в амплуа и умении
-                        читать
-                        игру
-                        соперника.
-                      </li>
-                      <li><b>Интенсив</b> - тренировка, направленная на постановку техники верхней передачи у новичков и
-                        исправлению/усовершенствованию
-                        техники у продвинутых любителей.
-                      </li>
-                      <li><b>Игровая</b> - 2 часа игры без тренера</li>
-                    </ul>
-                  </div>
-                </mat-menu>
-              </p>
-              <p class="app-flex">
-                <span class="app-neutral-color">Уровень</span>
-                <span class="app-info-space"></span>
-                <span class="app-schedule-item-level">{{ event.level.name }}&nbsp;</span>
-                <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
-              </p>
-              <p class="app-flex">
-                <span class="app-neutral-color">Место</span>
-                <span class="app-info-space"></span>
-                <span> {{ event.place.name }}&nbsp;</span>
-                <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
-              </p>
-              <p class="app-flex">
-                <span class="app-neutral-color">Время</span>
-                <span class="app-info-space"></span>
-                <span> {{ event.date | date: 'HH:mm' }} - {{ event.date | addToDate: { minutes: event.duration } | date: 'HH:mm' }}&nbsp;</span>
-              </p>
-              <p class="app-flex" *ngIf="event.coach">
-                <span class="app-neutral-color">Тренер</span>
-                <span class="app-info-space"></span>
-                <span> {{ event.coach.name }}&nbsp;</span>
-              </p>
-              <p class="app-flex">
-                <span class="app-neutral-color">Слоты</span>
-                <span class="app-info-space"></span>
-                <span>{{ event.members.length }}/{{ event.limit }}&nbsp;</span>
-              </p>
-            </div>
-          }
-        </div>
-      }
     </div>
-    <div>
-      @let players = players$ | async ;
-      @if (players?.length) {
-        <h3 class="mat-body-large">Список участников</h3>
+    @if (event.members.length) {
+      <div class="members">
+        <h3 class="mat-body-large">Список участников &nbsp;<span class="app-neutral-color">{{ event.members.length }} из {{ event.limit }}</span></h3>
         <div class="app-flex" style="flex-direction: column; gap: 10px;">
-          @for (player of players; track $index) {
-            <div class="app-flex" style="align-items: center; gap: 15px">
-              <img src="/volleyball-09.jpg" alt="" style="height: 32px; width: 32px; border-radius: 50%; object-fit: cover;"/>
-              <div style="font-size: 14px">
-                <div>{{ player.name }}</div>
-                <div style="font-size: 12px; opacity: .8">{{ player.role.join(', ') }}</div>
+          @for (player of event.members; track $index) {
+            <div class="app-flex" style="align-items: center; gap: 8px" [class.app-opacity05]="!player.name">
+              @if (player && player?.avatar) {
+                <img class="avatar" [src]="player.avatar" alt="" style="height: 32px; width: 32px; border-radius: 50%; object-fit: cover;"/>
+              } @else {
+                <div class="mat-title-small avatar" [style.background-color]="player.id | stringToColor">
+                  {{ player | username | abbreviation | uppercase }}
+                </div>
+              }
+              <div class="app-ellipsis">
+                <div class="mat-label-large app-ellipsis">{{ player | username }}</div>
+                <div class="mat-body-small app-neutral-color">{{ (player.gameRoles | gameRoleName)?.join(', ') ?? 'Универсал' }}</div>
               </div>
               <div class="app-flex-grow"></div>
             </div>
           }
         </div>
-      }
-    </div>
+      </div>
+    }
   </div>
 
   <br/>
 
   @if (event.date | isFuture) {
     <div class="app-responsive-modal-footer">
+      <div class="app-flex-grow app-if-desktop"></div>
 
       @if (isIn) {
-        <div class="app-flex-grow"></div>
-        <button mat-flat-button (click)="null">Отменить запись</button>
+        <button class="filled" mat-button (click)="null">Отменить запись</button>
       } @else {
         @if (event.members.length < event.limit) {
-          <div class="app-flex-grow"></div>
           <a routerLink="../buy" mat-button>Записаться</a>
-          <button mat-flat-button (click)="null">Записаться</button>
         } @else {
-          <button class="app-flex-grow" [disabled]="true" mat-flat-button>Дождитесь свободного слота</button>
+          <button [disabled]="true" mat-button>Дождитесь свободного слота</button>
           <button mat-icon-button matTooltip="Прислать уведомление, если появится свободное место" [matTooltipShowDelay]="300">
             <mat-icon>notification_add</mat-icon>
           </button>

@@ -1,5 +1,5 @@
 import { map, Observable, OperatorFunction, pipe, withLatestFrom } from 'rxjs';
-import { Event } from '@nest/src/schedule/models/event';
+import { Event } from '@nest/src/schedule/model/event';
 import { eachDayOfInterval, isAfter, isSameDay } from 'date-fns';
 import { TZDate } from '@date-fns/tz';
 import { ScheduleFilterParams } from "../schedule-filter/schedule-filter-params";
@@ -17,7 +17,7 @@ export const mapScheduleToWeeks = (params$: Observable<ScheduleFilterParams>): O
         date: new TZDate(weekDate).withTimeZone('Europe/Moscow'),
         events: schedule.filter(({ date }) => isSameDay(date, weekDate)).sort((a, b) => {
           return isAfter(a.date, b.date) ? 1 : a.date === b.date ?
-            a.level.weight > b.level.weight ? 1 : a.level.weight === b.level.weight ?
+            a.skill.weight > b.skill.weight ? 1 : a.skill.weight === b.skill.weight ?
               a.type.weight < b.type.weight ? 1 : -1 : -1 : -1;
         })
       }));

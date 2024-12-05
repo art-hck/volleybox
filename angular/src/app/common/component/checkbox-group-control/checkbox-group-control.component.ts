@@ -1,4 +1,4 @@
-import { AfterContentInit, ChangeDetectionStrategy, Component, ContentChildren, DestroyRef, inject, input, model, QueryList } from '@angular/core';
+import { AfterContentInit, ChangeDetectionStrategy, Component, ContentChildren, DestroyRef, inject, model, QueryList } from '@angular/core';
 import { FormBuilder, NG_VALUE_ACCESSOR, ReactiveFormsModule } from '@angular/forms';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { delayWhen, merge, ReplaySubject, skip, startWith, switchMap, tap } from 'rxjs';

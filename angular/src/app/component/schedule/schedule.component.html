@@ -33,7 +33,7 @@
         mat-icon-button
         routerLinkActive
         #mobileFilterRoute="routerLinkActive"
-        [routerLink]="[ '/', { outlets: { sidebar: ['filter'] }}]"
+        [routerLink]="[ { outlets: { sidebar: ['filter'] }}]"
         queryParamsHandling="preserve"
       >
         <mat-icon class="app-primary" [matBadge]="definedFilterParams?.length" [matBadgeHidden]="!definedFilterParams?.length" aria-hidden="false">tune</mat-icon>
@@ -58,25 +58,30 @@
       }
 
       <div class="app-flex-grow"></div>
-      <div class="app-flex app-align-items-center app-schedule-date-picker" [style.gap.px]="10">
+      <div class="app-flex app-align-items-center app-schedule-date-picker" [style.gap.px]="10" >
         @let isCurrentWeek = (dateParams$ | async)?.dateFrom | isThisWeek ;
         @if (!isCurrentWeek) {
-          <button mat-icon-button [routerLink]="[]" [queryParams]="{dateFrom: null, dateTo: null}" queryParamsHandling="merge"
-                  matTooltip="На текущую неделю"
-                  [matTooltipShowDelay]="400">
+          <button
+            mat-icon-button
+            routerLink
+            [queryParams]="{dateFrom: null, dateTo: null}"
+            queryParamsHandling="merge"
+            matTooltip="На текущую неделю"
+            [matTooltipShowDelay]="400"
+          >
             <mat-icon>history</mat-icon>
           </button>
         }
         <button mat-icon-button (click)="changeWeek(-1, sc)">
           <mat-icon>chevron_left</mat-icon>
         </button>
-        <span style="flex: 1; text-align: center" class="mat-title-small">
+        <span class="mat-title-small app-text-center" [style.min-width.px]="130">
           @if (isCurrentWeek) {
             Текущая неделя
           } @else {
-            {{ (dateParams$ | async)?.dateFrom | date: 'dd MMM' }}
+            {{ (dateParams$ | async)?.dateFrom | date: 'd MMM' }}
             –
-            {{ (dateParams$ | async)?.dateTo | date: 'dd MMM' }}
+            {{ (dateParams$ | async)?.dateTo | date: 'd MMM' }}
           }
         </span>
 
@@ -123,7 +128,7 @@
         >
           <!-- Week title -->
           <div class="app-ellipsis app-schedule-col-title app-font-size-m">
-            <span class="app-if-mobile">{{ week.date | date: 'EEEEEE, d MMMM' }}</span>
+            <span class="app-if-mobile">{{ (week.date | date: (week.date | isThisWeek) ? 'EEEE' : 'EEEE, d MMMM') | titlecase }}</span>
             <div class="app-if-desktop">
               <span class="app-schedule-col-title-week">{{ week.date | date: 'EEEEEE' }}</span><br/>
               <span>{{ week.date | date: 'd MMMM' }}</span>
@@ -137,12 +142,13 @@
               class="app-font-size-m app-experimental"
               [class.canceled]="event.canceled"
               [class.opacity05]="!(event.date | isFuture)"
+              [routerLink]="event.id" queryParamsHandling="preserve" [style.outline]="0"
             >
-              <mat-card-content [routerLink]="event.id" queryParamsHandling="preserve" [style.outline]="0">
+              <mat-card-content >
 
                 <div class="app-flex" style="color: var(--sys-on-surface);">
-                  <span class="app-if-mobile mat-title-medium">{{event.level.name}}</span>
-                  <span class="app-if-desktop mat-title-small" style="line-height: 23px">{{event.level.name}}</span>
+                  <span class="app-if-mobile mat-title-medium">{{event.skill.name}}</span>
+                  <span class="app-if-desktop mat-title-small" style="line-height: 23px">{{event.skill.name}}</span>
                   <div class="app-flex-grow"></div>
                   <div
                     class="app-experimental-shrink-transition-icon"
@@ -157,8 +163,8 @@
                       <mat-icon *ngIf="event.index < 3" style="color: #50a400; ">eco</mat-icon>
                       <mat-icon *ngIf="event.gender==='male'" style="color: blue">male</mat-icon>
                       <mat-icon *ngIf="event.gender==='female'" style="color: deeppink">female</mat-icon>
-                      <mat-icon *ngIf="event.type.id===EventTypeIds.Intensive" style="color: #ff5540">local_fire_department</mat-icon>
-                      <mat-icon *ngIf="event.type.id===EventTypeIds.Game" style="color: var(--sys-on-surface-variant)">scoreboard</mat-icon>
+                      <mat-icon *ngIf="event.type.alias==='intensive'" style="color: #ff5540">local_fire_department</mat-icon>
+                      <mat-icon *ngIf="event.type.alias==='game'" style="color: var(--sys-on-surface-variant)">scoreboard</mat-icon>
                       <mat-icon *ngIf="event.team" style="color: var(--sys-primary);">local_police</mat-icon>
                       <mat-icon *ngIf="event.isPopular" style="color: #944aff">bolt</mat-icon>
                     }
@@ -180,11 +186,11 @@
                             <mat-icon style="color: #50a400; ">eco</mat-icon>
                             <span>Свежая тренировка не упусти!</span>
                           </div>
-                          <div class="app-flex app-align-items-center" *ngIf="event.type.id===EventTypeIds.Intensive" [style.gap.px]="8">
+                          <div class="app-flex app-align-items-center" *ngIf="event.type.alias==='intensive'" [style.gap.px]="8">
                             <mat-icon style="color: #ff5540">local_fire_department</mat-icon>
                             <span>Высокоинтенсивная тренировка</span>
                           </div>
-                          <div class="app-flex app-align-items-center" *ngIf="event.type.id===EventTypeIds.Game" [style.gap.px]="8">
+                          <div class="app-flex app-align-items-center" *ngIf="event.type.alias==='game'" [style.gap.px]="8">
                             <mat-icon style="">scoreboard</mat-icon>
                             <span>Игровая тренировка (без тренера)</span>
                           </div>
@@ -257,36 +263,36 @@
                   <div class="app-flex app-align-items-center" [style.gap.px]="5">
                     <mat-icon>groups</mat-icon>
                     <div class="app-flex-grow app-if-desktop">
-                      <mat-progress-bar mode="determinate" [value]="event.members.length / event.limit * 100"/>
+                      <mat-progress-bar mode="determinate" [value]="event.membersIds.length / event.limit * 100"/>
                     </div>
-                    <span>{{ event.members.length }} из {{ event.limit }}</span>
+                    <span>{{ event.membersIds.length }} из {{ event.limit }}</span>
                   </div>
                 </div>
               </mat-card-content>
 
               <!-- Footer -->
               @let loading = (loading$ | async)?.get(event.id);
-              @let hasPlaces = event.members.length < event.limit;
+              @let hasPlaces = event.membersIds.length < event.limit;
               @let isAfter7Days = event.date | addToDate: { days: -7 } | isFuture;
-              @let isIn = user && event.members.includes(user.id);
-              @let isIntensive = event.type.id === EventTypeIds.Intensive;
+              @let isIn = user && event.membersIds.includes(user.id);
+              @let isIntensive = event.type.alias === 'intensive';
               @let isFuture = event.date | isFuture;
               @if (!event.canceled) {
                 @if (isIn && isFuture) {
-                  <button mat-button class="app-btn-filled" [disabled]="loading" [class.fire]="isIntensive" (click)="signOut(event)">
+                  <button mat-button class="app-btn-filled" [disabled]="loading" [class.fire]="isIntensive" (click)="signOut(event); $event.stopPropagation()">
                     {{ loading ? 'Загрузка...' : 'Отменить запись' }}
                   </button>
                 } @else if (isIn) {
-                    <a mat-button [routerLink]="[event.id]">
+                    <a mat-button [routerLink]="[event.id]" (click)="$event.stopPropagation()">
                       <mat-icon>thumb_up_alt</mat-icon>
                       Как прошло?
                     </a>
                 } @else if (isFuture) {
-                  <button mat-button (click)="signIn(event)" [disabled]="loading || !hasPlaces || isAfter7Days" [class.fire]="isIntensive">
-                    @if (!loading && isIntensive && event.members.length < event.limit) {
+                  <button mat-button (click)="signIn(event); $event.stopPropagation()" [disabled]="loading || !hasPlaces || isAfter7Days" [class.fire]="isIntensive">
+                    @if (!loading && isIntensive && event.membersIds.length < event.limit) {
                       <mat-icon>local_fire_department</mat-icon>
                     }
-                    {{ event.members.length >= event.limit ? 'Мест нет' : loading ? 'Загрузка...' : isAfter7Days ? 'Запись за 7 дней' : 'Записаться' }}
+                    {{ event.membersIds.length >= event.limit ? 'Мест нет' : loading ? 'Загрузка...' : isAfter7Days ? 'Запись за 7 дней' : 'Записаться' }}
                   </button>
                 } @else {
                   <button mat-button [disabled]="true">Завершена</button>
@@ -297,9 +303,9 @@
             </mat-card>
           }
 
-          @if (user?.role === 'admin' && (week.date | isFuture)) {
-            <button mat-button class="app-button-link" style="align-self: center" (click)="create()">
-                <span>Создать</span>
+          @if (user && user.roles.includes('admin')) {
+            <button mat-icon-button class="app-button-link" [style.align-self]="'center'" (click)="create()">
+                <mat-icon>add_circle</mat-icon>
             </button>
           }
         </div>
@@ -331,10 +337,10 @@
         <span>&nbsp; Ограничение по уровню!</span>
       </div>
       <p class="mat-body-medium">
-        Для доступа на тренировку требуется <span class="app-bold">{{data.event.level.name | lowercase}}</span> уровень (или выше).
+        Для доступа на тренировку требуется <span class="app-bold">{{data.event.skill.name | lowercase}}</span> уровень (или выше).
       </p>
       <p class="mat-body-medium">
-        Ваш текущий уровень: <span class="app-bold">{{user?.level?.name ?? 'на калибровке' | lowercase}}</span>.<br/>
+        Ваш текущий уровень: <span class="app-bold">{{user?.skill?.name ?? 'на калибровке' | lowercase}}</span>.<br/>
         Уровень определяет тренер по итогам тренировок.
       </p>
     </mat-card-content>

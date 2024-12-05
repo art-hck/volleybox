@@ -1,0 +1,31 @@
+.app-user-menu {
+  .avatar {
+    --avatar-size: 64px;
+    color: #fff;
+    border-radius: var(--avatar-size);
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    line-height: var(--avatar-size);
+    text-align: center;
+    flex-shrink: 0;
+    object-fit: cover;
+    margin: 8px 0;
+  }
+
+  .app-chip {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    justify-content: center;
+    align-items: center;
+    background: var(--sys-outline-variant);
+    //color: white;
+    font-size: 12px;
+  }
+  .mat-mdc-menu-item:not(:hover) {
+    &.cdk-program-focused {
+      background: transparent;
+    }
+  }
+
+}

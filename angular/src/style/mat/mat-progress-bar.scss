@@ -1,6 +1,6 @@
 mat-progress-bar.app-primary {
   position: absolute;
-  z-index: 2;
+  z-index: 1001; // больше 1000 для отображения над backdrop модалок и сайдбаров
   transition: opacity 200ms;
   transition-delay: 250ms;
   --mdc-linear-progress-active-indicator-color: var(--app-white-fixed);

@@ -1,7 +1,7 @@
 import { Directive, effect, inject, input, OnDestroy, output, TemplateRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { IS_INITIAL_ROUTING_TOKEN } from '../token/previous-route.token';
+import { IS_INITIAL_ROUTING } from '../token/previous-route.token';
 
 @Directive({
   selector: 'ng-template[appOpenMatDialogFromTemplate]',
@@ -11,7 +11,7 @@ import { IS_INITIAL_ROUTING_TOKEN } from '../token/previous-route.token';
 export class MatDialogTemplateDirective implements OnDestroy {
 
   readonly #template = inject(TemplateRef);
-  readonly #isInitialRoute = inject(IS_INITIAL_ROUTING_TOKEN);
+  readonly #isInitialRoute = inject(IS_INITIAL_ROUTING);
   readonly #dialog = inject(MatDialog);
   readonly width = input('400px');
   readonly close = output();
@@ -21,6 +21,7 @@ export class MatDialogTemplateDirective implements OnDestroy {
     panelClass: 'app-responsive-modal',
     backdropClass: ['app-responsive-backdrop', ...(this.#isInitialRoute() ? ['app-responsive-backdrop-no-transition'] : [])],
     autoFocus: false,
+    restoreFocus: false,
     ...(this.#isInitialRoute() ? { enterAnimationDuration: 0 } : {})
   });
 

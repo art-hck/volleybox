@@ -1,8 +1,8 @@
 import { Body, Controller, Get, Post, UsePipes, ValidationPipe } from '@nestjs/common';
-import { RenewBody, SendCodeBody, SignInBody } from './models/http-requests';
+import { RenewBody, SendCodeBody, SignInBody } from './model/http-requests';
 import { TokenService } from './service/token.service';
 import { CodeService } from './service/code.service';
-import { UserService } from '../user/service/user.service';
+import { UserService } from '../user/user.service';
 
 @Controller('api/auth')
 export class AuthController {

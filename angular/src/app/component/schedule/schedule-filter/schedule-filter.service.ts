@@ -14,16 +14,16 @@ export class ScheduleFilterService {
     data: { value: string | number, label: string }[],
     expanded: boolean
   }[]> = forkJoin([
-    this.#scheduleService.getEventLevels(),
-    this.#scheduleService.getEventTypes(),
-    this.#scheduleService.getEventPlaces(),
-    this.#scheduleService.getCoaches(),
-  ]).pipe(map(([eventLevels, eventTypes, eventPlaces, coaches]) => [
+    this.#scheduleService.eventSkills$,
+    this.#scheduleService.eventTypes$,
+    this.#scheduleService.eventPlaces$,
+    this.#scheduleService.coaches$,
+  ]).pipe(map(([eventSkills, eventTypes, eventPlaces, coaches]) => [
       { title: 'Зал', name: 'place', data: eventPlaces.map(p => ({ value: p.id, label: p.name })), expanded: true },
       {
         title: 'Уровень',
-        name: 'level',
-        data: eventLevels.map(e => ({ value: e.id, label: e.name })),
+        name: 'skill',
+        data: eventSkills.map(e => ({ value: e.id, label: e.name })),
         expanded: true
       },
       { title: 'Тренер', name: 'coach', data: coaches.map(c => ({ value: c.id, label: c.name ?? '' })), expanded: true },

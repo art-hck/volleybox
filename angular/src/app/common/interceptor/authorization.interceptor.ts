@@ -1,6 +1,6 @@
 import { HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { AuthService } from '../../component/auth/auth.service';
+import { AuthService } from '../service/auth.service';
 import { of, switchMap } from 'rxjs';
 
 /**

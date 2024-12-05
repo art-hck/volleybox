@@ -52,3 +52,56 @@ mat-form-field {
     font-size: 13px;
   }
 }
+
+.avatar {
+  --avatar-size: 32px;
+  color: #fff;
+  border-radius: var(--avatar-size);
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  line-height: var(--avatar-size);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.place-image {
+  height: 200px;
+  width: 100%;
+  object-fit: cover;
+  @media screen and (max-width: 960px) {
+    margin: 0 -10px;
+    margin: 0 -16px;
+    width: calc(100% + 32px);
+    height: 250px;
+  }
+}
+
+@media screen and (min-width: 961px) {
+  .members {
+    max-width: 230px
+  }
+}
+
+.mdc-button {
+  --mdc-text-button-container-shape: 6px;
+  --mat-text-button-state-layer-color: currentColor;
+  --mat-text-button-ripple-color: color-mix(in srgb, currentColor 12%, transparent);
+  margin: 0 var(--app-button-offset) var(--app-button-offset);
+
+  & ::ng-deep .mat-mdc-button-persistent-ripple::before {
+    opacity: .05;
+  }
+
+  &:hover::ng-deep .mat-mdc-button-persistent-ripple::before {
+    opacity: .1;
+  }
+
+  &.filled ::ng-deep .mat-mdc-button-persistent-ripple::before {
+    opacity: .15;
+    //opacity: var(--mat-text-button-hover-state-layer-opacity);
+  }
+
+  &.filled:hover::ng-deep .mat-mdc-button-persistent-ripple::before {
+    opacity: .2;
+  }
+}

@@ -1,0 +1,65 @@
+<mat-toolbar style="--mat-toolbar-container-background-color: var(--sys-surface-container);">
+  <div class="mat-title-large">Мои тренировки</div>
+  <div class="app-flex-grow"></div>
+  <button mat-icon-button (click)="sidebar.close()">
+    <mat-icon>arrow_forward</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="app-timeline">
+  @let userEvents = userEvents$ | async ;
+  @for (event of userEvents; track event.id) {
+    <!-- Timeline row -->
+    <div class="app-timeline-row" [class.canceled]="event.canceled" [class.big-icon]="event.canceled || event.isPopular">
+
+      <!-- Date -->
+      <div class="app-timeline-row-date">
+        <div class="mat-body-medium">
+          {{ (event.date | isToday) ? 'Сегодня' : (event.date | isTomorrow) ? 'Завтра' : event.date | date: 'd MMM' }}
+        </div>
+        <div class="mat-body-small">{{ event.date | date: 'HH:mm' }}</div>
+      </div>
+
+      <!-- Icon -->
+      <div class="app-timeline-row-icon">
+        @if (event.canceled) {
+          <mat-icon style="color: var(--sys-error)">error</mat-icon>
+        } @else if (event.isPopular){
+          <mat-icon style="color: #944aff">offline_bolt</mat-icon>
+        } @else {
+          <i
+            [class.fire]="event.type.alias === 'intensive'"
+            [class.canceled]="event.canceled"
+          ></i>
+        }
+      </div>
+
+      <!-- Payload -->
+      <div class="app-timeline-row-payload">
+        <div class="mat-title-small">
+          {{ event.place.name }}
+          <span class="mat-body-medium app-neutral-color"> - {{ event.skill.name | lowercase }}</span>
+        </div>
+
+        @if (event.substitution || event.coach) {
+          <div class="mat-body-medium app-neutral-color">{{ event.substitution?.name ?? event.coach?.name }}</div>
+        }
+      </div>
+    </div>
+
+    <!-- Timeline title -->
+    @if ((event.date | isFuture) && !(userEvents?.[$index + 1]?.date | isFuture)) {
+      <div class="app-timeline-title mat-body-medium">
+        <div>
+          <div>Сейчас</div>
+        </div>
+      </div>
+    } @else if (!(event.date | isFuture) && !(event.date | isSameMonth: userEvents?.[$index + 1]?.date)) {
+      <div class="app-timeline-title mat-body-medium">
+        <div>
+          <div>{{ (userEvents?.[$index + 1]?.date | date: 'LLLL' | titlecase) ?? 'Старт' }}</div>
+        </div>
+      </div>
+    }
+  }
+</div>

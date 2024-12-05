@@ -1,0 +1,112 @@
+mat-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.app-timeline {
+  --line-height: 20px;
+  --icon-size: 16px;
+  --date-width: 60px;
+  --row-gap: 8px;
+  margin: 16px;
+
+  &-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--row-gap);
+    margin-bottom: 2px;
+
+    &-date {
+      color: var(--sys-neutral-variant);
+      text-align: right;
+      width: var(--date-width);
+    }
+
+    &-date, &-payload {
+      padding-bottom: 1em;
+
+      div:first-of-type {
+        padding-top: calc((var(--icon-size) - var(--line-height)) / 2);
+        line-height: var(--line-height);
+      }
+    }
+
+    &-icon {
+      padding-top: calc((var(--line-height) - var(--icon-size)) / 2);
+      gap: calc((var(--line-height) - var(--icon-size)) / 2);
+      display: flex;
+      flex-direction: column;
+
+      &:after {
+        content: '';
+        flex: 1;
+        border-right: 3px var(--sys-outline-variant) solid;
+        display: block;
+        width: 0;
+        margin: auto;
+      }
+
+      mat-icon {
+        --app-icon-size: var(--icon-size);
+        margin-bottom: 2px;
+      }
+
+      i {
+        width: var(--icon-size);
+        height: var(--icon-size);
+        border: 3px solid;
+        border-radius: 9999px;
+        box-sizing: border-box;
+        margin-bottom: 2px;
+        color: #2c638b;
+
+        &.fire {
+          color: #ff5540;
+        }
+      }
+    }
+
+    &.canceled {
+      opacity: .5;
+    }
+
+    &.big-icon {
+      --icon-size: 21px;
+      .app-timeline-row-icon {
+        margin-left: -2.5px;
+      }
+    }
+  }
+
+  &-title {
+    margin-left: calc(var(--date-width) + var(--row-gap) + (var(--icon-size) / 2));
+    width: max-content;
+    color: var(--sys-neutral-variant);
+
+    & > div {
+      position: relative;
+      left: -50%;
+
+      & > div {
+        background: var(--sys-surface-container-high);
+        padding: 4px 12px;
+        border-radius: 9999px;
+      }
+
+      &:not(:last-child):after {
+      }
+    }
+
+    &:not(:last-child) > div:after {
+      content: '';
+      flex: 1;
+      border-right: 3px var(--sys-outline-variant) dotted;
+      display: block;
+      width: 0;
+      height: 2em;
+      margin: 2px auto;
+
+    }
+  }
+}

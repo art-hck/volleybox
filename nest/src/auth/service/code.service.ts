@@ -4,7 +4,7 @@ import { SMSRu } from 'node-sms-ru';
 import { UnauthorizedException } from '@nestjs/common/exceptions/unauthorized.exception';
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
-import { Code } from '../models/code';
+import { Code } from '../model/code';
 
 @Injectable()
 export class CodeService {

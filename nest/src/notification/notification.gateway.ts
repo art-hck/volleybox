@@ -1,33 +1,29 @@
-import { OnGatewayConnection, OnGatewayDisconnect, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { OnGatewayConnection, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
 import { TokenService } from '../auth/service/token.service';
-import { User } from '../user/models/user';
-import { WsPayload } from './models/ws-payload';
+import { User } from '../user/model/user';
+import { WsPayload } from './model/ws-payload';
 
-@WebSocketGateway({ cors: { origin: '*' } })
-export class NotificationGateway implements OnGatewayConnection, OnGatewayDisconnect {
-  private clients = new Map<User['id'], Socket>();
-
+@WebSocketGateway({ path: '/ws', cors: { origin: '*' } })
+export class NotificationGateway implements OnGatewayConnection {
   constructor(private tokenService: TokenService) {}
 
   @WebSocketServer()
   server!: Server;
 
-  handleConnection(client: Socket) {
+  handleConnection(socket: Socket) {
     try {
-      const tokenPayload = this.tokenService.verify(client.handshake.auth['token']);
-      this.clients.set(tokenPayload.user.id, client);
-    } catch (e: any) {
-      console.warn(e.message ?? e);
+      socket.join(`${this.tokenService.verify(socket.handshake.auth['token']).user.id}-room`);
+    } catch (e) {
+      socket.emit('error', e);
     }
   }
 
-  handleDisconnect(client: Socket) {
-    const userId = Array.from(this.clients.entries()).find(([, socket]) => socket.id === client.id)?.[0];
-    if (userId) this.clients.delete(userId);
+  emit<T extends keyof WsPayload>(userId: User['id'], event: T, message: WsPayload[T]) {
+    this.server.to(`${userId}-room`).emit(event, message);
   }
 
-  send(userId: User['id'], payload: WsPayload) {
-    this.clients.get(userId)?.emit(payload.event, payload.message);
+  broadcast<T extends keyof WsPayload>(userId: User['id'], event: T, message: WsPayload[T]) {
+    this.server.except(`${userId}-room`).emit(event, message);
   }
 }

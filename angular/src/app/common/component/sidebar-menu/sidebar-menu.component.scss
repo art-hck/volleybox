@@ -1,0 +1,57 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+mat-nav-list {
+  padding: 8px;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  //--mat-list-active-indicator-color: var(--mat-menu-item-hover-state-layer-color);
+  --mat-list-active-indicator-color: var(--sys-surface-container-highest);
+
+  mat-card {
+    margin: -8px -8px 16px;
+    padding: 15px 0;
+    z-index: 1;
+    background: var(--sys-on-primary-fixed);
+    overflow: hidden;
+
+    color: var(--app-white-fixed);
+    --mdc-text-button-label-text-color: var(--app-white-fixed);
+    --mat-card-subtitle-text-color: var(--app-white-fixed);
+    --mdc-elevated-card-container-shape: 0;
+
+    ::ng-deep .mat-mdc-card-header-text {
+      width: calc(100% - 24px);
+    }
+
+    &:after {
+      filter: blur(5px);
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: -1;
+      background: url("/volleyball-09.jpg") center;
+      background-size: cover;
+      opacity: calc(1 - var(--app-banner-blackout-opacity));
+    }
+  }
+}
+
+.app-chip {
+  padding: 0 5px;
+  min-width: 22px;
+  height: 22px;
+  justify-content: center;
+  align-items: center;
+}
+
+.mat-mdc-list-item-title {
+  line-height: unset;
+}

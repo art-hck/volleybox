@@ -29,7 +29,7 @@
             <app-phone-control #phoneInput formControlName="phone"></app-phone-control>
             <mat-icon matSuffix>phone</mat-icon>
             <mat-hint>На указанный номер мы отправим СМС с кодом</mat-hint>
-            @for (error of (form.controls.phone.errors | objectKeys); track error) {
+            @for (error of (form.controls.phone.errors | objectKeys); track $index) {
               <mat-error>
                 <ng-container *ngTemplateOutlet="errors; context: {error: error, defaultText: 'Неверный номер телефона'} "/>
               </mat-error>

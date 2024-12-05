@@ -1,0 +1,27 @@
+.app-logo {
+  font-size: var(--mat-toolbar-title-text-size, var(--mat-app-title-large-size));
+  letter-spacing: var(--mat-toolbar-title-text-tracking, var(--mat-app-title-large-tracking));
+
+  mat-icon {
+    --app-icon-size: 24px;
+  }
+
+  b {
+    display: block;
+    margin-top: 2px;
+
+    span {
+      opacity: .5;
+    }
+  }
+}
+
+// @TODO разобраться уже со стилем кнопок!
+.filled {
+  //border: 1px #ffffff15 solid;
+  //box-shadow: inset 0 0 5px #084b72;
+  //background: #ffffff15;
+}
+.filled ::ng-deep .mat-mdc-button-persistent-ripple:before {
+  opacity: .08;
+}

@@ -7,11 +7,16 @@ import { Title } from '@angular/platform-browser';
 import { TZDate } from '@date-fns/tz';
 import { MatDialogTemplateDirective } from '../../../common/directive/mat-dialog-template.directive';
 import { MatModule } from '../../../common/module/mat.module';
+import { AddToDatePipe } from '../../../common/pipe/add-to-date.pipe';
+import { IsFuturePipe } from '../../../common/pipe/is-future.pipe';
+import { IsThisWeekPipe } from '../../../common/pipe/is-this-week.pipe';
+import { IsTodayPipe } from '../../../common/pipe/diff-in-days.pipe';
+import { HumanizeDatePipe } from '../../../common/pipe/humanize-date.pipe';
 
 @Component({
   selector: 'app-event',
   standalone: true,
-  imports: [CommonModule, MatModule, RouterOutlet, MatDialogTemplateDirective],
+  imports: [CommonModule, MatModule, RouterOutlet, MatDialogTemplateDirective,  AddToDatePipe, IsFuturePipe, IsThisWeekPipe, IsTodayPipe, HumanizeDatePipe],
   providers: [DatePipe],
   templateUrl: './event.component.html',
   styleUrl: './event.component.scss',

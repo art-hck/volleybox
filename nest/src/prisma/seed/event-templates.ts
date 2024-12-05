@@ -1,0 +1,76 @@
+import { eventTypes as et } from './event-types';
+import { eventLevels as el } from './event-levels';
+import { getCoachByName as c, getPlaceByName as p, randomRate } from '../seed.utils';
+import { EventTemplate } from '../../schedule/model/event-template';
+import { teams } from './teams';
+
+export const eventTemplates: EventTemplate[] = [
+  {
+    id: 'e71f6f5d-f959-4510-b18a-bc4831809c27',
+    type: et[0],
+    skill: el[1],
+    place: p('dubrovka'),
+    coach: c('fetisova'),
+    limit: 14,
+    gender: 'female',
+    duration: 120,
+  },
+  {
+    id: 'c7843b8a-ce97-46f7-bc6e-433ac4843084',
+    type: et[0],
+    skill: el[3],
+    place: p('dubrovka'),
+    coach: c('cherema'),
+    limit: 14,
+    duration: 120,
+    team: teams[0],
+    rate: randomRate(),
+  },
+  {
+    id: 'ff0b24e3-028a-494c-8318-5220bc08d1a5',
+    duration: 120,
+    type: et[0],
+    skill: el[2],
+    place: p('nika'),
+    coach: c('kotov'),
+    limit: 14,
+    team: teams[1],
+  },
+  { id: 'ae0ec1d0-cc6e-4775-a8d1-1b19c48d38f1', duration: 120, type: et[0], skill: el[0], place: p('rimskaya'), coach: c('kotov'), limit: 14 },
+  { id: '8a4949c7-88d8-47ac-8349-cdaea9a554ff', duration: 120, type: et[2], skill: el[2], place: p('nika'), limit: 14 },
+  {
+    id: '0b274a24-f577-40dd-b5c7-69bc7c329768',
+    duration: 120,
+    type: et[0],
+    skill: el[2],
+    place: p('nika'),
+    coach: c('cherema'),
+    limit: 14,
+    isPopular: true,
+  },
+  { id: '7bf7f06a-c94f-41b3-8742-ce64c733ab60', duration: 120, type: et[0], skill: el[1], place: p('rimskaya'), coach: c('kotov'), limit: 14 },
+  {
+    id: 'bc69d24d-703b-479b-9cf0-e22db4809e27',
+    duration: 120,
+    type: et[0],
+    skill: el[3],
+    place: p('nika'),
+    coach: c('cherema'),
+    limit: 14,
+    rate: randomRate(),
+    isPopular: true,
+  },
+  { id: 'a36dc4f1-c9a4-43ec-a66e-bf082dd73f72', duration: 120, type: et[2], skill: el[2], place: p('nika'), limit: 14 },
+  { id: '88b54944-9a47-4545-9731-7de51aaf955f', duration: 120, type: et[0], skill: el[0], place: p('nika'), coach: c('fetisova'), limit: 14 },
+  {
+    id: '98ed6196-49f4-430c-b94a-b632b3858a45',
+    duration: 120,
+    type: et[0],
+    skill: el[2],
+    place: p('nika'),
+    coach: c('cherema'),
+    limit: 14,
+    rate: randomRate(),
+  },
+  { id: 'a4261fab-ed18-40f7-873c-8a504a32d052', duration: 120, type: et[1], skill: el[2], place: p('nika'), coach: c('fetisova'), limit: 8 },
+];

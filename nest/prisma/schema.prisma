@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String     @id @default(uuid()) @db.Uuid
+  phone       String     @unique
+  avatar      String?
+  birthDate   DateTime?
+  description String?
+  experience  Int?
+  gameRoles   GameRole[]
+  gender      Gender?
+  height      Int?
+  incognito   Boolean?
+  name        String?
+  nickname    String?
+  roles       Role[]     @default([user])
+  skill       Skill?     @relation(fields: [skillId], references: [id], onDelete: SetNull)
+
+  teams                     Team[]
+  allowedEventTemplates     EventTemplate[]    @relation("EventTemplateAllowed")
+  managersEventTemplates    EventTemplate[]    @relation("EventTemplateManagers")
+  coachEventTemplate        EventTemplate[]    @relation("EventTemplateCoach")
+  eventInstanceMembers      EventInstance[]    @relation("EventInstanceMembers")
+  eventInstanceSubstitution EventInstance[]    @relation("EventInstanceSubstitution")
+  userSubscriptions         UserSubscription[]
+  notifications             Notification[]
+  skillId                   String?            @db.Uuid
+}
+
+model Team {
+  id      String @id @default(uuid()) @db.Uuid
+  name    String
+  members User[]
+
+  eventTemplates EventTemplate[]
+}
+
+model Skill {
+  id        String @id @default(uuid()) @db.Uuid
+  alias     String @unique
+  name      String
+  shortname String
+  weight    Int
+
+  users          User[]
+  eventTemplates EventTemplate[]
+}
+
+model EventType {
+  id        String @id @default(uuid()) @db.Uuid
+  alias     String
+  name      String
+  shortName String
+  weight    Int
+
+  eventTemplates    EventTemplate[]
+  subscriptions     Subscription[]
+  userSubscriptions UserSubscription[]
+}
+
+model EventPlace {
+  id    String @id @default(uuid()) @db.Uuid
+  name  String
+  image String
+
+  eventTemplates EventTemplate[]
+}
+
+model EventRate {
+  id    String @id @default(uuid()) @db.Uuid
+  value Int
+  count Int
+
+  eventTemplate EventTemplate?
+}
+
+model EventTemplate {
+  id        String     @id @default(uuid()) @db.Uuid
+  type      EventType  @relation(fields: [typeId], references: [id], onDelete: Cascade)
+  skill     Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  place     EventPlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  team      Team?      @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  rate      EventRate? @relation(fields: [rateId], references: [id], onDelete: SetNull)
+  coach     User?      @relation("EventTemplateCoach", fields: [coachId], references: [id], onDelete: SetNull)
+  allowed   User[]     @relation("EventTemplateAllowed")
+  managers  User[]     @relation("EventTemplateManagers")
+  limit     Int
+  duration  Int
+  gender    Gender?
+  isPopular Boolean?
+
+  typeId        String          @db.Uuid
+  skillId       String          @db.Uuid
+  placeId       String          @db.Uuid
+  teamId        String?         @db.Uuid
+  coachId       String?         @db.Uuid
+  rateId        String?         @unique @db.Uuid
+  eventInstance EventInstance[]
+}
+
+model EventInstanceWarning {
+  id          String @id @default(uuid()) @db.Uuid
+  title       String
+  description String
+
+  eventInstance   EventInstance? @relation(fields: [eventInstanceId], references: [id], onDelete: Cascade)
+  eventInstanceId String?        @unique @db.Uuid
+}
+
+model EventInstance {
+  id           String                @id @default(uuid()) @db.Uuid
+  template     EventTemplate         @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  index        Int
+  date         DateTime
+  members      User[]                @relation("EventInstanceMembers")
+  substitution User?                 @relation("EventInstanceSubstitution", fields: [substitutionId], references: [id], onDelete: SetNull)
+  canceled     Boolean?
+  warning      EventInstanceWarning?
+
+  templateId        String             @db.Uuid
+  substitutionId    String?            @db.Uuid
+  userSubscriptions UserSubscription[]
+}
+
+model Subscription {
+  id          String      @id @default(uuid()) @db.Uuid
+  title       String
+  amount      Int
+  expiredDays Int
+  userLimit   Int
+  price       Int
+  icon        String
+  eventTypes  EventType[]
+  popular     Boolean?
+  oldPrice    Int?
+  firstPrice  Int?
+  primary     Boolean?
+}
+
+model UserSubscription {
+  id              String          @id @default(uuid()) @db.Uuid
+  userId          String          @db.Uuid
+  expired         DateTime
+  events          EventInstance[]
+  amount          Int
+  eventTypes      EventType[]
+  expiredNotified Boolean?
+  amountNotified  Boolean?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @db.Uuid
+  title       String
+  description String
+  icon        String
+  unread      Boolean  @default(true)
+  date        DateTime @default(now())
+  routerLink  Json
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum Role {
+  coach
+  user
+  manager
+  admin
+}
+
+enum GameRole {
+  setter
+  hitter
+  blocker
+  libero
+  diagonal
+}
+
+enum Gender {
+  male
+  female
+}

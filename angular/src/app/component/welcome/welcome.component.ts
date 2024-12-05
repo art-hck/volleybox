@@ -7,9 +7,11 @@ import { AutoTabInputDirective } from '../../common/directive/auto-tab-input.dir
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { AuthService } from '../auth/auth.service';
-import { User } from '@nest/src/user/models/user';
+import { User } from '@nest/src/user/model/user';
 import { sub } from 'date-fns';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { UserService } from '../../common/service/user.service';
 
 type Form = {
   [Property in keyof Partial<User>]: unknown;
@@ -28,20 +30,20 @@ export class WelcomeComponent {
   readonly stepper = viewChild.required<MatStepper>('stepper');
   readonly router = inject(Router);
   readonly #fb = inject(FormBuilder);
-  readonly #authService = inject(AuthService);
+  readonly #userService = inject(UserService);
   readonly startAt = sub(new Date(), { years: 18 });
   readonly form = this.#fb.group<Form>({
     name: ['', [Validators.required]],
     birthDate: [''],
     experience: [''],
-    gameRole: [[]],
+    gameRoles: [[]],
     height: [''],
   });
 
   constructor() {
-    console.log(this.#authService.getTokenPayload()?.user);
-    this.form.valueChanges.subscribe(v => console.log(v));
-    this.form.patchValue(this.#authService.getTokenPayload()?.user ?? {});
+    this.#userService.user$.pipe(filter(Boolean), takeUntilDestroyed()).subscribe(user => {
+      this.form.patchValue(user);
+    });
   }
 
 
@@ -49,5 +51,9 @@ export class WelcomeComponent {
     this.form.markAllAsTouched();
     if(this.form.invalid) return;
     this.stepper().next();
+  }
+
+  close() {
+    this.router.navigate(['', { outlets: { modal: null } }], {queryParamsHandling: 'preserve'});
   }
 }

@@ -6,7 +6,7 @@
     mask: url("/mat-icons/net-icon.svg") no-repeat center;
   }
 
-  mat-icon.mat-icon {
+  mat-icon.mat-icon, i.mat-icon {
     --app-icon-default-size: 24px;
     font-size: var(--app-icon-size, var(--app-icon-default-size));
     width: var(--app-icon-size, var(--app-icon-default-size));
