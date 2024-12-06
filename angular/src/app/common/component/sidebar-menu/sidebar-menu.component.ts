@@ -9,21 +9,17 @@ import { OutletsService } from '../../service/outlets.service';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { isAfter, isFuture } from 'date-fns';
 import { HumanizeDatePipe } from '../../pipe/humanize-date.pipe';
-import { GameRoleNamePipe } from '../../pipe/game-role-name.pipe';
-import { AbbreviationPipe } from '../../pipe/abbreviation.pipe';
-import { StringToColorPipe } from '../../pipe/string-to-color.pipe';
 import { SidebarMenuUserComponent } from './sidebar-menu-user/sidebar-menu-user.component';
 import { UserService } from '../../service/user.service';
 
 @Component({
   selector: 'app-sidebar-menu',
-  standalone: true,
-  imports: [MatModule, RouterModule, CommonModule, HumanizeDatePipe, GameRoleNamePipe, AbbreviationPipe, StringToColorPipe, SidebarMenuUserComponent],
+  imports: [MatModule, RouterModule, CommonModule, SidebarMenuUserComponent],
   templateUrl: './sidebar-menu.component.html',
   styleUrl: './sidebar-menu.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class SidebarMenuComponent {
+export default class SidebarMenuComponent {
   readonly #humanizeDatePipe = new HumanizeDatePipe();
   readonly #i18nPluralPipe = new I18nPluralPipe(inject(NgLocalization));
   readonly #outletsService = inject(OutletsService);
@@ -32,6 +28,7 @@ export class SidebarMenuComponent {
   readonly userService = inject(UserService);
   readonly themeService = inject(ThemeService);
   readonly sidenav = this.#outletsService.getSidenav('left');
+  readonly user$ = this.userService.user$;
   readonly userInfoSignal = toSignal(this.userService.userInfo$);
   readonly futureEventsSignal = computed(() => this.#filterFutureSortByDate(this.userInfoSignal()?.events, 'date'));
   readonly futureSubscriptionsSignal = computed(

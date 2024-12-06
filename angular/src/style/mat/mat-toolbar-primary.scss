@@ -18,7 +18,7 @@ mat-toolbar {
   }
 }
 
-:root .app-dark mat-toolbar.app-primary {
+:root.app-dark mat-toolbar.app-primary {
   --mat-toolbar-container-background-color: var(--sys-on-secondary);
   //--mat-toolbar-container-background-color: #232b34;
   --mat-toolbar-container-text-color: var(--sys-secondary);

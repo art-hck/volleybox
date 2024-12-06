@@ -9,10 +9,7 @@ import { CustomControlValueAccessor } from '../../utils/custom-control-value-acc
 @Component({
   selector: 'app-checkbox-group-control',
   standalone: true,
-  imports: [
-    MatCheckbox,
-    ReactiveFormsModule
-  ],
+  imports: [ReactiveFormsModule],
   template: '<ng-content/>',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [

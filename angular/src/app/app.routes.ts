@@ -11,16 +11,16 @@ export const routes: Routes = [
   {
     path: 'landing',
     title: 'Школа волейбола VolleyBox в Москве',
-    loadComponent: () => import('./component/landing/landing.component').then(m => m.LandingComponent),
+    loadComponent: () => import('./component/landing/landing.component'),
   },
   {
     path: 'schedule',
     title: 'Расписание - VolleyBox',
-    loadComponent: () => import('./component/schedule/schedule.component').then(m => m.ScheduleComponent),
+    loadComponent: () => import('./component/schedule/schedule.component'),
     children: [
       {
         path: ':id',
-        loadComponent: () => import('./component/schedule/schedule-event/event.component').then(c => c.EventComponent),
+        loadComponent: () => import('./component/schedule/schedule-event/event.component'),
         children: [
           {
             path: '',
@@ -29,17 +29,11 @@ export const routes: Routes = [
           },
           {
             path: 'info',
-            loadComponent: async () => {
-              const c = await import('./component/schedule/schedule-event/event-info/event-info.component');
-              return c.EventInfoComponent;
-            }
+            loadComponent: () => import('./component/schedule/schedule-event/event-info/event-info.component')
           },
           {
             path: 'buy',
-            loadComponent: async () => {
-              const c = await import('./component/schedule/schedule-event/event-buy/event-buy.component');
-              return c.EventBuyComponent;
-            },
+            loadComponent: () => import('./component/schedule/schedule-event/event-buy/event-buy.component'),
           }
         ],
       },
@@ -53,12 +47,12 @@ export const routes: Routes = [
   {
     path: 'price',
     title: 'Цены - VolleyBox',
-    loadComponent: () => import('./component/price/price.component').then(m => m.PriceComponent)
+    loadComponent: () => import('./component/price/price.component')
   },
   {
     path: 'places',
     title: 'Наши залы - VolleyBox',
-    loadComponent: () => import('./component/places/places.component').then(m => m.PlacesComponent)
+    loadComponent: () => import('./component/places/places.component')
   },
   {
     path: '',
@@ -66,35 +60,35 @@ export const routes: Routes = [
     children: [
       {
         path: 'auth',
-        loadComponent: () => import('./component/auth/auth.component').then(m => m.AuthComponent),
+        loadComponent: () => import('./component/auth/auth.component')
       },
       {
         path: 'welcome',
-        loadComponent: () => import('./component/welcome/welcome.component').then(m => m.WelcomeComponent),
+        loadComponent: () => import('./component/welcome/welcome.component'),
       },
       {
         path: 'user/:id',
         canActivate: [authorizationGuard],
         runGuardsAndResolvers: 'always',
-        loadComponent: () => import('./component/user/user.component').then(m => m.UserComponent),
+        loadComponent: () => import('./component/user/user.component'),
       },
     ],
   },
   {
     path: 'notifications',
     outlet: 'sidenav',
-    loadComponent: () => import('./component/notifications/notifications.component').then(m => m.NotificationsComponent),
+    loadComponent: () => import('./component/notifications/notifications.component'),
   },
   {
     path: 'events',
     outlet: 'sidenav',
-    loadComponent: () => import('./component/user-events/user-events.component').then(m => m.UserEventsComponent),
+    loadComponent: () => import('./component/user-events/user-events.component'),
     canActivate: [authorizationGuard],
   },
   {
     path: 'menu',
     outlet: 'sidebar',
-    loadComponent: () => import('./common/component/sidebar-menu/sidebar-menu.component').then(m => m.SidebarMenuComponent),
+    loadComponent: () => import('./common/component/sidebar-menu/sidebar-menu.component'),
   },
   {
     path: '**', pathMatch: 'full', redirectTo: '/'

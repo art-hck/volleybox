@@ -18,7 +18,7 @@ import { catchError, EMPTY } from 'rxjs';
   styleUrl: './places.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PlacesComponent {
+export default class PlacesComponent {
   readonly #swPush = inject(SwPush);
   readonly #isAvailable = isPlatformBrowser(inject(PLATFORM_ID)) && this.#swPush.isEnabled;
   readonly subscription$ = this.#isAvailable && fromPromise(this.#swPush.requestSubscription(environment.webpush)).pipe(catchError(() => EMPTY));

@@ -4,16 +4,15 @@ import { MatFormFieldControl } from '@angular/material/form-field';
 import { AutoTabInputDirective } from '../../directive/auto-tab-input.directive';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PhoneControlMatFieldControl } from './phone-control.mat-field';
-import { JsonPipe } from '@angular/common';
 
 @Component({
   selector: 'app-phone-control',
   standalone: true,
-  imports: [ReactiveFormsModule, AutoTabInputDirective, JsonPipe],
+  imports: [ReactiveFormsModule, AutoTabInputDirective],
   templateUrl: './phone-control.component.html',
   styleUrl: './phone-control.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: MatFormFieldControl, useExisting: PhoneControlComponent }],
+  providers: [{ provide: MatFormFieldControl, useExisting: PhoneControlComponent }]
 })
 
 export class PhoneControlComponent extends PhoneControlMatFieldControl {

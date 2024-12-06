@@ -3,8 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { FormControl } from '@angular/forms';
 import { combineLatest, map } from 'rxjs';
-import { EventComponent } from '../event.component';
-import { CheckboxGroupControlComponent } from '../../../../common/component/checkbox-group-control/checkbox-group-control.component';
+import EventComponent from '../event.component';
 import { AddToDatePipe } from '../../../../common/pipe/add-to-date.pipe';
 import { IsFuturePipe } from '../../../../common/pipe/is-future.pipe';
 import { MatModule } from '../../../../common/module/mat.module';
@@ -17,12 +16,12 @@ import { UserNamePipe } from '../../../../common/pipe/user-name.pipe';
 @Component({
   selector: 'app-event-info',
   standalone: true,
-  imports: [CommonModule, MatModule, RouterLink, CheckboxGroupControlComponent, AddToDatePipe, IsFuturePipe, GameRoleNamePipe, StringToColorPipe, AbbreviationPipe, UserNamePipe],
+  imports: [CommonModule, MatModule, RouterLink, AddToDatePipe, IsFuturePipe, GameRoleNamePipe, StringToColorPipe, AbbreviationPipe, UserNamePipe],
   templateUrl: './event-info.component.html',
   styleUrl: './event-info.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class EventInfoComponent {
+export default class EventInfoComponent {
   readonly showInfo = signal(true);
   readonly rate = new FormControl();
   showTextarea = false;

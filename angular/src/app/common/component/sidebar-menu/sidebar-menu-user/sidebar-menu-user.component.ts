@@ -23,5 +23,6 @@ export class SidebarMenuUserComponent {
 
   readonly authService = inject(AuthService);
   readonly userService = inject(UserService);
+  readonly user$ = this.userService.user$;
   readonly sidenav = this.#outletsService.getSidenav('left');
 }

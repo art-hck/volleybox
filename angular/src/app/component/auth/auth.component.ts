@@ -36,7 +36,7 @@ import { MatModule } from '../../common/module/mat.module';
   styleUrl: './auth.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class AuthComponent {
+export default class AuthComponent {
   readonly #fb = inject(FormBuilder);
   readonly #duration = 60;
   readonly #startTimer$ = new ReplaySubject<void>(1);

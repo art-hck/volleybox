@@ -1,3 +1,4 @@
+@use "sass:map";
 @use '@angular/material/index' as mat;
 
 :host {
@@ -120,11 +121,11 @@ mat-toolbar {
 
 
       &.popular:not(:disabled) {
-        color: map_get(mat.$violet-palette, 50);
+        color: map.get(mat.$violet-palette, 50);
       }
 
       &.fire:not(:disabled) {
-        color: map_get(mat.$red-palette, 60);
+        color: map.get(mat.$red-palette, 60);
       }
     }
 
@@ -133,6 +134,7 @@ mat-toolbar {
       border: 0;
       flex-shrink: 0;
       box-shadow: 0 0 5px var(--app-schedule-card-shadow);
+      cursor: pointer;
 
       @media screen and (max-width: 960px) {
         border-radius: 0;
@@ -143,7 +145,6 @@ mat-toolbar {
         }
       }
 
-      cursor: pointer;
       &-content {
         padding: 10px;
         -webkit-tap-highlight-color: color-mix(in srgb, var(--sys-primary) 12%, transparent);

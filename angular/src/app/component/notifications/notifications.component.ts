@@ -4,18 +4,17 @@ import { NotificationService } from '../../common/service/notification.service';
 import { Notification } from '@nest/src/notification/model/notification';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatModule } from '../../common/module/mat.module';
-import { JsonPipe } from '@angular/common';
 import { OutletsService } from '../../common/service/outlets.service';
 
 @Component({
   selector: 'app-notifications',
   standalone: true,
-  imports: [MatModule, RouterLink, JsonPipe],
+  imports: [MatModule, RouterLink],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NotificationsComponent {
+export default class NotificationsComponent {
   readonly router = inject(Router);
   readonly notificationService = inject(NotificationService);
   readonly #outletsService = inject(OutletsService);

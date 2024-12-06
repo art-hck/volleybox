@@ -1,0 +1,20 @@
+:root body {
+  --mat-sidenav-container-shape: 0; // Скуглённые углы у sidebar
+  --mat-sidenav-scrim-color: rgba(51, 47, 55, 0.7); // sidebar backdrop
+  --mat-badge-legacy-container-size: unset;
+  --mat-badge-legacy-large-size-container-size: unset;
+  --mat-badge-large-size-container-size: 24px;
+  --mat-badge-large-size-text-size: 1em;
+  --mat-dialog-container-max-width: 100vw;
+  --mat-expansion-header-collapsed-state-height: 42px;
+  --mat-expansion-header-expanded-state-height: 42px;
+  --mdc-dialog-container-shape: 8px;
+  //--mdc-list-list-item-hover-leading-icon-color: var(--mdc-list-list-item-leading-icon-color); // фикс цвета иконки у меню
+  --app-toolbar-height: var(--mat-toolbar-mobile-height);
+
+  @media screen and (min-width: 600px) {
+    --app-toolbar-height: var(--mat-toolbar-standard-height);
+  }
+  --mat-app-elevation-shadow-level-0: none;
+
+}

@@ -1,31 +1,21 @@
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, viewChildren } from '@angular/core';
 import { CustomControlValueAccessor } from '../../utils/custom-control-value-accessor';
 import { FormBuilder, NG_VALUE_ACCESSOR, NgControl, ReactiveFormsModule } from '@angular/forms';
-import { MatError, MatFormField } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { JsonPipe } from '@angular/common';
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AutoTabInputDirective } from '../../directive/auto-tab-input.directive';
+import { MatModule } from '../../module/mat.module';
 
 @Component({
   selector: 'app-code-control',
   standalone: true,
-  imports: [
-    MatError,
-    MatFormField,
-    MatInput,
-    ReactiveFormsModule,
-    JsonPipe,
-    CdkTrapFocus,
-    AutoTabInputDirective
-  ],
+  imports: [MatModule, ReactiveFormsModule, CdkTrapFocus, AutoTabInputDirective],
   templateUrl: './code-control.component.html',
   styleUrl: './code-control.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: CodeControlComponent, multi: true }
-  ],
+  ]
 })
 export class CodeControlComponent extends CustomControlValueAccessor {
   readonly #fb = inject(FormBuilder);

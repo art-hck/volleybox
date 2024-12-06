@@ -3,6 +3,7 @@ import { map } from 'rxjs';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Meta } from '@angular/platform-browser';
 
 type Theme = 'dark' | 'light';
 
@@ -25,7 +26,12 @@ export class ThemeService {
 
   constructor() {
     const document = inject(DOCUMENT);
-    effect(() => document.body.classList.toggle('app-dark', this.theme() === 'dark'));
+    const meta = inject(Meta);
+    effect(() => {
+      document.documentElement.classList.toggle('app-dark', this.theme() === 'dark');
+      const primaryColor = this.#isBrowser ? getComputedStyle?.(document.documentElement).getPropertyValue('--sys-primary') : '';
+      meta.updateTag({ content: primaryColor, name: 'theme-color' }, 'name=theme-color');
+    });
   }
 }
 

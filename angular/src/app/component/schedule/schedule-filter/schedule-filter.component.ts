@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { CommonModule } from "@angular/common";
-import { ActivatedRoute, Router, RouterLink, RouterLinkActive, RouterOutlet } from "@angular/router";
+import { ActivatedRoute, Router } from "@angular/router";
 import { ScheduleFilterService } from './schedule-filter.service';
 import { combineLatest, filter, map, shareReplay, startWith } from 'rxjs';
-import { ScrollIntoViewDirective } from '../../../common/directive/scroll-into-view.directive';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CheckboxGroupControlComponent } from '../../../common/component/checkbox-group-control/checkbox-group-control.component';
-import { ScheduleComponent } from '../schedule.component';
+import ScheduleComponent from '../schedule.component';
 import { filterSchedule } from '../operator/filter-schedule.operator';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatModule } from '../../../common/module/mat.module';
@@ -14,7 +13,7 @@ import { MatModule } from '../../../common/module/mat.module';
 @Component({
   selector: 'app-schedule-filter',
   standalone: true,
-  imports: [CommonModule, RouterLink, RouterLinkActive, RouterOutlet, MatModule, ScrollIntoViewDirective, ReactiveFormsModule, CheckboxGroupControlComponent],
+  imports: [CommonModule, MatModule, ReactiveFormsModule, CheckboxGroupControlComponent],
   templateUrl: './schedule-filter.component.html',
   styleUrl: './schedule-filter.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

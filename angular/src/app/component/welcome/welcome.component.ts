@@ -3,7 +3,6 @@ import { MatModule } from '../../common/module/mat.module';
 import { MatDialogTemplateDirective } from '../../common/directive/mat-dialog-template.directive';
 import { Router, RouterLink } from '@angular/router';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
-import { AutoTabInputDirective } from '../../common/directive/auto-tab-input.directive';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { provideNativeDateAdapter } from '@angular/material/core';
@@ -20,13 +19,13 @@ type Form = {
 @Component({
   selector: 'app-welcome',
   standalone: true,
-  imports: [MatModule, MatStepperModule, MatDialogTemplateDirective, MatDatepickerModule, AutoTabInputDirective, ReactiveFormsModule, RouterLink],
+  imports: [MatModule, MatStepperModule, MatDialogTemplateDirective, MatDatepickerModule, ReactiveFormsModule, RouterLink],
   templateUrl: './welcome.component.html',
   styleUrl: './welcome.component.scss',
   providers: [provideNativeDateAdapter()],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WelcomeComponent {
+export default class WelcomeComponent {
   readonly stepper = viewChild.required<MatStepper>('stepper');
   readonly router = inject(Router);
   readonly #fb = inject(FormBuilder);
@@ -49,11 +48,11 @@ export class WelcomeComponent {
 
   submit() {
     this.form.markAllAsTouched();
-    if(this.form.invalid) return;
+    if (this.form.invalid) return;
     this.stepper().next();
   }
 
   close() {
-    this.router.navigate(['', { outlets: { modal: null } }], {queryParamsHandling: 'preserve'});
+    this.router.navigate(['', { outlets: { modal: null } }], { queryParamsHandling: 'preserve' });
   }
 }

@@ -6,15 +6,11 @@ import { MatModule } from '../../../../common/module/mat.module';
 @Component({
   selector: 'app-event-buy',
   standalone: true,
-  imports: [
-    MatModule,
-    RouterLink,
-    ReactiveFormsModule
-  ],
+  imports: [MatModule, RouterLink, ReactiveFormsModule],
   templateUrl: './event-buy.component.html',
   styleUrl: './event-buy.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class EventBuyComponent {
+export default class EventBuyComponent {
   readonly price = new FormControl();
 }

@@ -1,0 +1,19 @@
+.app-user-awards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 5px 0;
+
+  mat-icon {
+    --app-icon-size: 21px;
+    background: #ffffff20;
+    padding: 5px;
+    border-radius: 9999px;
+
+    div {
+      line-height: var(--app-icon-size);
+      text-align: center;
+      font-size: 14px;
+    }
+  }
+}

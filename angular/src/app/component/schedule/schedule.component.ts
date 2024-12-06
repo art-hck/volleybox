@@ -36,7 +36,6 @@ import { add, endOfWeek, startOfWeek } from "date-fns";
 import { ScheduleService } from './schedule.service';
 import { TZDate } from "@date-fns/tz";
 import { ReactiveFormsModule } from '@angular/forms';
-import { CheckboxGroupControlComponent } from '../../common/component/checkbox-group-control/checkbox-group-control.component';
 import { ScheduleFilterComponent } from './schedule-filter/schedule-filter.component';
 import { ScheduleFilterService } from './schedule-filter/schedule-filter.service';
 import { filterSchedule } from './operator/filter-schedule.operator';
@@ -50,26 +49,23 @@ import { ScheduleFilterParams } from './schedule-filter/schedule-filter-params';
 import { ScheduleRequest } from '@nest/src/schedule/model/schedule-request';
 import { IsTodayPipe } from '../../common/pipe/is-today.pipe';
 import { IsThisWeekPipe } from '../../common/pipe/is-this-week.pipe';
-import { IsAfterPipe } from '../../common/pipe/is-after.pipe';
 import { AddToDatePipe } from '../../common/pipe/add-to-date.pipe';
 import { IsFuturePipe } from '../../common/pipe/is-future.pipe';
 import { MatModule } from '../../common/module/mat.module';
 import { ScheduleEventCreateComponent } from './schedule-event-create/schedule-event-create.component';
 import { TIMEOUT_ERROR } from '../../common/token/timeout-error.token';
 import { TIMEOUT_RETRY } from '../../common/token/timeout-retry.token';
-import { HumanizeDatePipe } from '../../common/pipe/humanize-date.pipe';
 import { UserService } from '../../common/service/user.service';
-import { User } from '@nest/src/user/model/user';
 
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatModule, ScrollIntoViewDirective, ReactiveFormsModule, CheckboxGroupControlComponent, ScheduleFilterComponent, IsTodayPipe, IsThisWeekPipe, IsAfterPipe, AddToDatePipe, IsFuturePipe, ScheduleEventCreateComponent, HumanizeDatePipe],
+  imports: [CommonModule, RouterModule, MatModule, ScrollIntoViewDirective, ReactiveFormsModule, ScheduleFilterComponent, IsTodayPipe, IsThisWeekPipe, AddToDatePipe, IsFuturePipe],
   templateUrl: './schedule.component.html',
   styleUrl: './schedule.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ScheduleComponent {
+export default class ScheduleComponent {
   readonly #platformID = inject(PLATFORM_ID);
   readonly #route = inject(ActivatedRoute);
   readonly #router = inject(Router);

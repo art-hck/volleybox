@@ -63,7 +63,7 @@
         @if (!isCurrentWeek) {
           <button
             mat-icon-button
-            routerLink
+            [routerLink]="[]"
             [queryParams]="{dateFrom: null, dateTo: null}"
             queryParamsHandling="merge"
             matTooltip="На текущую неделю"
@@ -172,7 +172,7 @@
                       <div
                         #iconHelpMenuContainer
                         tabindex="-1"
-                        style="padding: 8px 16px; flex-direction: column; gap: 10px; font-weight: normal"
+                        style="padding: 8px 16px; flex-direction: column; gap: 8px; font-weight: normal"
                         class=" app-font-size-m app-flex"
                         (click)="$event.stopPropagation()"
                       >

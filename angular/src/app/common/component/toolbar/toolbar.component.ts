@@ -8,19 +8,15 @@ import { NotificationService } from '../../service/notification.service';
 import { UserMenuComponent } from '../user-menu/user-menu.component';
 import { User } from '@nest/src/user/model/user';
 import { MatMenuTrigger } from '@angular/material/menu';
-import { ScheduleService } from '../../../component/schedule/schedule.service';
 import { map } from 'rxjs';
 import { isAfter, isFuture } from 'date-fns';
-import { IsTodayPipe } from '../../pipe/is-today.pipe';
-import { IsTomorrowPipe } from '../../pipe/is-tomorrow.pipe';
-import { IsThisWeekPipe } from '../../pipe/is-this-week.pipe';
 import { HumanizeDatePipe } from '../../pipe/humanize-date.pipe';
 import { UserService } from '../../service/user.service';
 
 @Component({
   selector: 'app-toolbar',
   standalone: true,
-  imports: [MatModule, RouterModule, UserMenuComponent, AsyncPipe, DatePipe, IsTodayPipe, IsTomorrowPipe, IsThisWeekPipe, HumanizeDatePipe],
+  imports: [MatModule, RouterModule, UserMenuComponent, AsyncPipe, DatePipe, HumanizeDatePipe],
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -31,6 +27,7 @@ export class ToolbarComponent {
 
   readonly themeService = inject(ThemeService);
   readonly userService = inject(UserService);
+  readonly user$ = this.userService.user$;
   readonly unreadNotifications = computed(() => this.#notificationService.notificationsSignal().filter(i => i.unread).length);
   readonly profileMenu = viewChild.required<MatMenuTrigger>('profileMenu');
 

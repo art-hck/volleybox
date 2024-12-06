@@ -32,11 +32,10 @@
     }
   }
 
-  // ?????
-  //mat-card:after {
-  //  transition: opacity var(--app-theme-transition-duration);
-  //  will-change: opacity;
-  //}
+  mat-card.app-user-card:after {
+    transition: opacity var(--app-theme-transition-duration);
+    will-change: opacity;
+  }
 
   // Accordion
   mat-expansion-panel:not(.app-no-transition) {

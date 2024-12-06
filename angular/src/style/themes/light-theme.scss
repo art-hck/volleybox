@@ -1,6 +1,7 @@
+@use "sass:map";
 @use '@angular/material/index' as mat;
 
-:root body {
+:root {
   --sys-background: #f7f9ff;
   --sys-on-background: #181c20;
   --sys-surface: #f7f9ff;
@@ -68,45 +69,17 @@
   --app-scrollbar-color-active: var(--sys-outline);
   --app-scrollbar-background: var(--sys-surface);
   --app-schedule-card-shadow: #e0e2e8;
-  --app-color-nick-1: #{map_get(mat.$green-palette, secondary, 60)};
-  --app-color-nick-2: #{map_get(mat.$blue-palette, secondary, 60)};
-  --app-color-nick-3: #{map_get(mat.$yellow-palette, secondary, 60)};
-  --app-color-nick-4: #{map_get(mat.$cyan-palette, secondary, 60)};
-  --app-color-nick-5: #{map_get(mat.$magenta-palette, secondary, 60)};
-  --app-color-nick-6: #{map_get(mat.$orange-palette, secondary, 60)};
-  --app-color-nick-7: #{map_get(mat.$chartreuse-palette, secondary, 60)};
-  --app-color-nick-8: #{map_get(mat.$chartreuse-palette, secondary, 60)};
-  --app-color-nick-9: #{map_get(mat.$spring-green-palette, secondary, 60)};
-  --app-color-nick-10: #{map_get(mat.$azure-palette, secondary, 60)};
-  --app-color-nick-11: #{map_get(mat.$violet-palette, secondary, 60)};
-  --app-color-nick-12: #{map_get(mat.$rose-palette, secondary, 60)};
-  //--app-color-nick-1: #3f51b5;
-  //--app-color-nick-2: #e91e63;
-  //--app-color-nick-3: #9c27b0;
-  //--app-color-nick-4: #ff9800;
-  //--app-color-nick-5: #8bc34a;
-  //--app-color-nick-6: #00bcd4;
-
-  --mat-sidenav-container-shape: 0; // Скуглённые углы у sidebar
-  --mat-sidenav-scrim-color: rgba(51, 47, 55, 0.7); // sidebar backdrop
-
-  /* App dimensions */
-  //--app-full-height: calc(100vh - var(--app-toolbar-height));
-  --mat-badge-legacy-container-size: unset;
-  --mat-badge-legacy-large-size-container-size: unset;
-  --mat-badge-large-size-container-size: 24px;
-  --mat-badge-large-size-text-size: 1em;
-  --mat-dialog-container-max-width: unset;
-  --mat-expansion-header-collapsed-state-height: 42px;
-  --mat-expansion-header-expanded-state-height: 42px;
-  --mdc-dialog-container-shape: 8px;
-  --mdc-list-list-item-hover-leading-icon-color: var(--mdc-list-list-item-leading-icon-color);
-
-
-  --app-toolbar-height: var(--mat-toolbar-mobile-height);
-  @media screen and (min-width: 600px) {
-    --app-toolbar-height: var(--mat-toolbar-standard-height);
-  }
-
-
+  --app-color-nick-1: #{map.get(mat.$green-palette, secondary, 60)};
+  --app-color-nick-2: #{map.get(mat.$blue-palette, secondary, 60)};
+  --app-color-nick-3: #{map.get(mat.$yellow-palette, secondary, 60)};
+  --app-color-nick-4: #{map.get(mat.$cyan-palette, secondary, 60)};
+  --app-color-nick-5: #{map.get(mat.$magenta-palette, secondary, 60)};
+  --app-color-nick-6: #{map.get(mat.$orange-palette, secondary, 60)};
+  --app-color-nick-7: #{map.get(mat.$chartreuse-palette, secondary, 60)};
+  --app-color-nick-8: #{map.get(mat.$chartreuse-palette, secondary, 60)};
+  --app-color-nick-9: #{map.get(mat.$spring-green-palette, secondary, 60)};
+  --app-color-nick-10: #{map.get(mat.$azure-palette, secondary, 60)};
+  --app-color-nick-11: #{map.get(mat.$violet-palette, secondary, 60)};
+  --app-color-nick-12: #{map.get(mat.$rose-palette, secondary, 60)};
 }
+

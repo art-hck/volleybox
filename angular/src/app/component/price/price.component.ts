@@ -15,7 +15,7 @@ import { MatModule } from '../../common/module/mat.module';
   styleUrl: './price.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class PriceComponent {
+export default class PriceComponent {
   readonly #destroyRef = inject(DestroyRef);
   readonly #loading$ = new Subject<{ id: string; isLoading: boolean }>();
 
