@@ -1,0 +1,34 @@
+import { inject, Injectable } from '@angular/core';
+import { forkJoin, map, Observable, shareReplay } from 'rxjs';
+import { EntityService } from '../../../common/service/entity.service';
+
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ScheduleFilterService {
+  readonly #entityService = inject(EntityService);
+  readonly filters$: Observable<{
+    title: string,
+    name: string,
+    data: { value: string | number, label: string }[],
+    expanded: boolean
+  }[]> = forkJoin([
+    this.#entityService.skills$,
+    this.#entityService.eventTypes$,
+    this.#entityService.places$,
+    this.#entityService.coaches$,
+  ]).pipe(map(([eventSkills, eventTypes, eventPlaces, coaches]) => [
+      { title: 'Зал', name: 'place', data: eventPlaces.map(p => ({ value: p.id, label: p.name })), expanded: true },
+      {
+        title: 'Уровень',
+        name: 'skill',
+        data: eventSkills.map(e => ({ value: e.id, label: e.name })),
+        expanded: true
+      },
+      { title: 'Тренер', name: 'coach', data: coaches.map(c => ({ value: c.id, label: c.name ?? '' })), expanded: true },
+      { title: 'Тип тренировки', name: 'type', data: eventTypes.map((e) => ({ value: e.id, label: e.name })), expanded: true },
+    ]),
+    shareReplay(1)
+  );
+}

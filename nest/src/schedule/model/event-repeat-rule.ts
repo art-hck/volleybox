@@ -1,6 +1,7 @@
 import { Options } from 'rrule';
+import { Uuid } from '../../prisma/model/uuid';
 
 export interface EventRepeatRule {
-  templateId: string;
+  templateId: Uuid;
   rule: Partial<Options>;
 }

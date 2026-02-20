@@ -1,48 +1,52 @@
+@let userEvents = userService.userEvents$ | async;
+@let userSubscriptions = userService.userSubscriptions$ | async;
+@let futureSubscriptions = futureSubscriptions$ | async;
+@let futureEvents = futureEvents$ | async;
+
 <div aria-hidden="true" class="app-user-menu" [style.width.px]="280" (click)="$event.stopPropagation()">
   <div class="app-flex app-align-items-center" style="flex-direction: column; margin: 16px 0">
     @if (user().avatar) {
-      <img class="avatar" [src]="user().avatar" alt=""/>
+      <img class="app-user-menu-avatar" [src]="user().avatar" alt=""/>
     } @else {
-      <div class="mat-title-large avatar" [style.background-color]="user().id | stringToColor">
+      <div class="mat-title-large app-user-menu-avatar" [style.background-color]="user().id | stringToColor">
         {{ user() | username | abbreviation | uppercase }}
       </div>
     }
     <div class="mat-title-medium">{{ user() | username }}</div>
     <div class="mat-body-small app-neutral-color">+7{{ user().phone }}</div>
   </div>
-  <button mat-menu-item role="menuitemradio" aria-checked="false">
+  <button mat-menu-item [routerLink]="['', { outlets: { sidenav: ['subscriptions'] } }]" queryParamsHandling="preserve" (click)="close.emit()">
     <div class="app-flex app-align-items-center">
       <mat-icon>confirmation_number</mat-icon>
       <div>
         <div>Абонементы</div>
-        @let nearestSubscription = futureSubscriptionsSignal().at(0);
-        @let total = nearestSubscription ? nearestSubscription.amount - nearestSubscription.eventIds.length : 0;
+        @let nearestSubscription = futureSubscriptions?.[0];
+        @let total = nearestSubscription ? nearestSubscription.subscription.amount - nearestSubscription.eventIds.length : 0;
         @let expired = nearestSubscription?.expired | humanizeDate: 'd MMMM';
         <div class="mat-body-small app-neutral-color" [ngPlural]="total ?? 0">
           <ng-template ngPluralCase="one">{{ total }} занятие до {{ expired }}</ng-template>
           <ng-template ngPluralCase="few">{{ total }} занятия до {{ expired }}</ng-template>
           <ng-template ngPluralCase="other">{{ total }} занятий до {{ expired }}</ng-template>
-          <ng-template ngPluralCase="=0">{{ subscriptionsSignal() ? 'У вас нет абонементов' : 'Загрузка...' }}</ng-template>
+          <ng-template ngPluralCase="=0">{{ userSubscriptions ? 'У вас нет абонементов' : 'Загрузка...' }}</ng-template>
         </div>
       </div>
       <div class="app-flex-grow"></div>
-      @if (futureSubscriptionsSignal()) {
-        <div class="app-chip">{{ futureSubscriptionsSignal().length }}</div>
+      @if (futureSubscriptions) {
+        <div class="app-chip">{{ futureSubscriptions.length }}</div>
       }
     </div>
   </button>
-  <button mat-menu-item [routerLink]="['', { outlets: { sidenav: ['events'] } }]" queryParamsHandling="preserve"
-          (click)="close.emit()">
+  <button mat-menu-item [routerLink]="['', { outlets: { sidenav: ['events'] } }]" queryParamsHandling="preserve" (click)="close.emit()">
     <div class="app-flex app-align-items-center">
       <mat-icon>timer</mat-icon>
       <div>
         <div>Тренировки</div>
 
         <div class="mat-body-small app-neutral-color">
-          @if (eventsSignal()) {
-            @let nearestEvent = futureEventsSignal().at(0);
+          @if (userEvents) {
+            @let nearestEvent = futureEvents?.[0];
             @if (nearestEvent) {
-              {{ nearestEvent.date | humanizeDate: 'd MMMM' }} {{ nearestEvent.type.shortName }}
+              {{ nearestEvent.date | humanizeDate: 'd MMMM' | capitalize }} {{ nearestEvent.type.shortName | lowercase }}
             } @else {
               Вы никуда не записаны
             }
@@ -52,16 +56,23 @@
         </div>
       </div>
       <div class="app-flex-grow"></div>
-      @if (futureEventsSignal()) {
-        <div class="app-chip">{{ futureEventsSignal().length }}</div>
+      @if (futureEvents) {
+        <div class="app-chip">{{ futureEvents.length }}</div>
       }
     </div>
   </button>
   <button mat-menu-item [routerLink]="['', { outlets: { modal: ['user', 'me'] }}]">
     <mat-icon>settings</mat-icon>
     <div>Настройки</div>
-    <div class="mat-body-small app-neutral-color">Настройки аккаунта</div>
+    <div class="mat-body-small app-neutral-color">Настройки профиля</div>
   </button>
+  @if (user() | hasRoles: ['admin']) {
+    <button mat-menu-item [routerLink]="['']">
+      <mat-icon>memory</mat-icon>
+      <div>Управление</div>
+      <div class="mat-body-small app-neutral-color">Панель управления сайтом</div>
+    </button>
+  }
   <button mat-menu-item (click)="authService.signOut(); close.emit()">
     <mat-icon>logout</mat-icon>
     <span>Выход</span>

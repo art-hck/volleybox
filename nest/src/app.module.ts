@@ -9,6 +9,9 @@ import { TokenGuard } from './auth/guard/token.guard';
 import { UserModule } from './user/user.module';
 import { ScheduleModule as NestScheduleModule } from '@nestjs/schedule';
 import { PrismaModule } from './prisma/prisma.module';
+import { PlaceModule } from './place/place.module';
+import { SkillModule } from './skill/skill.module';
+import { TeamModule } from './team/team.module';
 
 @Module({
   imports: [
@@ -17,12 +20,15 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     SubscriptionModule,
     UserModule,
+    PlaceModule,
+    SkillModule,
+    TeamModule,
+    PrismaModule,
     NestScheduleModule.forRoot(),
     ConfigModule.forRoot({
       envFilePath: '../.env',
       isGlobal: true,
     }),
-    PrismaModule,
   ],
   providers: [
     {

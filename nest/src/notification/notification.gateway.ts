@@ -11,7 +11,7 @@ export class NotificationGateway implements OnGatewayConnection {
   @WebSocketServer()
   server!: Server;
 
-  handleConnection(socket: Socket) {
+  async handleConnection(socket: Socket) {
     try {
       socket.join(`${this.tokenService.verify(socket.handshake.auth['token']).user.id}-room`);
     } catch (e) {
@@ -19,7 +19,11 @@ export class NotificationGateway implements OnGatewayConnection {
     }
   }
 
-  emit<T extends keyof WsPayload>(userId: User['id'], event: T, message: WsPayload[T]) {
+  async connections(userId: User['id']): Promise<number> {
+    return (await this.server.in(`${userId}-room`).fetchSockets()).length;
+  }
+
+  async emit<T extends keyof WsPayload>(userId: User['id'], event: T, message: WsPayload[T]) {
     this.server.to(`${userId}-room`).emit(event, message);
   }
 

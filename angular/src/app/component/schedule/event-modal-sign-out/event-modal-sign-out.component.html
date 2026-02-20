@@ -1,0 +1,10 @@
+<mat-card>
+  <mat-card-content>
+    <div class="mat-title-medium">Внимание, платная отмена!</div>
+    <p class="mat-body-medium">При отмене менее чем за 10 часов занятие сгорает.</p>
+  </mat-card-content>
+  <mat-card-actions class="app-justify-content-flex-end" [style.gap.px]="8">
+    <button mat-button [mat-dialog-close]="false">Отмена</button>
+    <button mat-button [mat-dialog-close]="true" style="color: var(--sys-error)">Отменить запись</button>
+  </mat-card-actions>
+</mat-card>

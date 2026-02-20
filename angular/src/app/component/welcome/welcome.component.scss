@@ -5,7 +5,7 @@
   }
 
   p {
-    margin: .5rem 0;
+    margin: 0.5rem 0;
   }
 
   ::ng-deep {
@@ -27,10 +27,6 @@
       padding: 0;
     }
 
-    .mat-step-icon .mat-icon {
-      --app-icon-default-size: 16px;
-    }
-
     .mat-horizontal-stepper-header:first-of-type {
       padding-left: 0;
     }
@@ -43,7 +39,7 @@
 
 //flex-direction: column; --mdc-text-button-container-shape: 6px; height: 100%;
 .app-responsive-modal-container {
-  max-height: 90vh;
+  max-height: 90dvh;
   display: flex;
   flex-direction: column;
   @media screen and (max-width: 600px) {

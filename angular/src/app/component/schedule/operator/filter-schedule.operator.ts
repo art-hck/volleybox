@@ -1,7 +1,7 @@
 import { map } from 'rxjs';
-import { Event } from '@nest/src/schedule/model/event';
 
-import { ScheduleFilterParams } from "../schedule-filter/schedule-filter-params";
+import { ScheduleFilterParams } from "../filter/schedule-filter-params";
+import { Event } from '../../../common/model/event';
 
 export const filterSchedule = map<[Event[], Partial<ScheduleFilterParams>], Event[]>(([schedule, filter]) => {
   return schedule.filter(item =>

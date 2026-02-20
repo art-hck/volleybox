@@ -14,14 +14,13 @@ export class MatDialogTemplateDirective implements OnDestroy {
   readonly #isInitialRoute = inject(IS_INITIAL_ROUTING);
   readonly #dialog = inject(MatDialog);
   readonly width = input('400px');
+  readonly className = input<string>('');
   readonly close = output();
   readonly dialogRef = this.#dialog.open(this.#template, {
     width: this.width(),
-
     panelClass: 'app-responsive-modal',
     backdropClass: ['app-responsive-backdrop', ...(this.#isInitialRoute() ? ['app-responsive-backdrop-no-transition'] : [])],
-    autoFocus: false,
-    restoreFocus: false,
+    closeOnNavigation: false,
     ...(this.#isInitialRoute() ? { enterAnimationDuration: 0 } : {})
   });
 
@@ -29,6 +28,7 @@ export class MatDialogTemplateDirective implements OnDestroy {
     this.dialogRef.afterClosed().pipe(takeUntilDestroyed()).subscribe(() => this.close.emit());
 
     effect(() => this.dialogRef.updateSize(this.width()));
+    effect(() => this.dialogRef.addPanelClass(this.className()));
   }
 
   ngOnDestroy() {

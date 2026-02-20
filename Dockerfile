@@ -1,11 +1,11 @@
-FROM node:22-alpine AS build-nest
+FROM node:22 AS build-nest
 WORKDIR /usr/src/app
 COPY ./nest/package*.json ./
 RUN npm ci # CI NEST
 COPY ./nest ./
-RUN npm run prisma-generate && npm run build && npm prune --omit=dev # BUILD NEST
+RUN npm run build && npm prune --omit=dev # BUILD NEST
 
-FROM node:22-alpine AS build-angular
+FROM node:22 AS build-angular
 WORKDIR /usr/src/app
 COPY ./angular/package*.json ./angular/
 RUN cd ./angular && npm ci # CI ANGULAR
@@ -19,13 +19,13 @@ COPY ./nginx /etc/nginx/
 COPY --from=build-angular /usr/src/app/angular/dist/angular/browser /usr/share/nginx/html
 
 # SSR
-FROM node:22-alpine AS ssr
+FROM node:22 AS ssr
 WORKDIR /usr/src/app
 COPY --from=build-angular /usr/src/app/angular/dist/angular ./
 CMD ["node", "server/server.mjs"]
 
 # NEST
-FROM node:22-alpine AS nest
+FROM node:22 AS nest
 WORKDIR /usr/src/app
 COPY --from=build-nest /usr/src/app .
 CMD ["npm", "run", "start:prod"]

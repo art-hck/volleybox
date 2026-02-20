@@ -22,7 +22,8 @@ export const subscriptions: Subscription[] = [
     popular: true,
     price: 7200,
     oldPrice: 8000,
-    icon: 'accessible_forward',
+    // icon: 'accessible_forward',
+    icon: 'workspace_premium',
     eventTypeIds: ['5ef85332-bd29-41d9-93d6-8e7f827d9435'],
     primary: true,
   },
@@ -51,7 +52,7 @@ export const subscriptions: Subscription[] = [
   },
   {
     id: 'cdd8c2c2-b889-46c3-bd77-f33f9b08169c',
-    title: 'Игровая тренировка',
+    title: 'Игровой',
     amount: 1,
     expiredDays: 14,
     userLimit: 14,

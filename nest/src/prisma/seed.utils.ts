@@ -1,5 +1,4 @@
 import { users } from './seed/users';
-import { eventPlaces } from './seed/event-places';
 import { EventTemplate } from '../schedule/model/event-template';
 import { EventInstance } from '../schedule/model/event-instance';
 import { isPast, sub } from 'date-fns';
@@ -27,6 +26,7 @@ export function rndEl<T>(items: T[]): T {
 
 export function partialEventInstanceRandom(limit: EventTemplate['limit'], start: Date, coachId?: User['id'] | null) {
   const substitution = coachId && Math.random() > 0.9 ? rndEl(users.filter(u => u.roles.includes('coach') && u.id !== coachId)) : undefined;
+  const substitutionId = substitution?.id;
   const canceled = Math.random() > 0.97;
   const substitutionWarning = substitution && {
     title: 'Замена тренера!',
@@ -38,35 +38,27 @@ export function partialEventInstanceRandom(limit: EventTemplate['limit'], start:
   };
   const warning = canceledWarning || substitutionWarning || undefined;
   const membersIds = randomMembers(isPast(sub(start, { days: 3 })) ? [limit - 6, limit] : isPast(sub(start, { days: 7 })) ? [0, 4] : [0, 0]);
-  const partialEvent: Partial<EventInstance> & Pick<EventInstance, 'membersIds'> = { substitution, canceled, warning, membersIds };
+  const partialEvent: Partial<EventInstance> & Pick<EventInstance, 'membersIds'> = { substitutionId, canceled, warning, membersIds };
   return partialEvent;
 }
 
-const coachIdsMapping = {
+export const coachIdsMapping = {
   kotov: '55f26a18-0944-4299-b6f5-a2a1b257a6b0',
   fetisova: 'b887947c-6493-498d-a12e-cbb009834804',
   cherema: 'da66ed48-57c8-47ba-9005-87fbd40d8f9e',
 };
-const placesIdsMapping = {
+
+export const placesIdsMapping = {
   dubrovka: '30a36140-d525-4a5c-ac4b-0c0a7dfc1aed',
   nika: '9e20946b-e5cf-4dbf-a938-0187b780cfd1',
   rimskaya: '062aa3f0-7fb1-48a9-95bd-8a5d447ed6fe',
 };
-
-export function getCoachByName(name: keyof typeof coachIdsMapping) {
-  return users.find(c => c.id === coachIdsMapping[name])!;
-}
-
-export function getPlaceByName(name: keyof typeof placesIdsMapping) {
-  return eventPlaces.find(c => c.id === placesIdsMapping[name])!;
-}
 
 export function mockUser(user: Partial<User>): User {
   return {
     id: v4(),
     phone: '90' + (Math.random() * 99999999).toFixed(0),
     roles: ['user'],
-    gameRoles: [],
     ...user,
   };
 }

@@ -20,22 +20,11 @@ export const routes: Routes = [
     children: [
       {
         path: ':id',
-        loadComponent: () => import('./component/schedule/schedule-event/event.component'),
-        children: [
-          {
-            path: '',
-            redirectTo: 'info',
-            pathMatch: 'full',
-          },
-          {
-            path: 'info',
-            loadComponent: () => import('./component/schedule/schedule-event/event-info/event-info.component')
-          },
-          {
-            path: 'buy',
-            loadComponent: () => import('./component/schedule/schedule-event/event-buy/event-buy.component'),
-          }
-        ],
+        loadComponent: () => import('./component/schedule/event/event.component'),
+      },
+      {
+        path: ':id/rate',
+        loadComponent: () => import('./component/schedule/event-rate/event-rate.component'),
       },
       {
         path: 'filter',
@@ -83,6 +72,12 @@ export const routes: Routes = [
     path: 'events',
     outlet: 'sidenav',
     loadComponent: () => import('./component/user-events/user-events.component'),
+    canActivate: [authorizationGuard],
+  },
+  {
+    path: 'subscriptions',
+    outlet: 'sidenav',
+    loadComponent: () => import('./component/user-subscriptions/user-subscriptions.component'),
     canActivate: [authorizationGuard],
   },
   {

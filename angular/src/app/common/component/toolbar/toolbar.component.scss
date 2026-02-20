@@ -11,7 +11,7 @@
     margin-top: 2px;
 
     span {
-      opacity: .5;
+      opacity: 0.5;
     }
   }
 }
@@ -22,6 +22,7 @@
   //box-shadow: inset 0 0 5px #084b72;
   //background: #ffffff15;
 }
+
 .filled ::ng-deep .mat-mdc-button-persistent-ripple:before {
-  opacity: .08;
+  opacity: 0.08;
 }

@@ -1,0 +1,19 @@
+.app-responsive-modal {
+  &-container {
+    --mdc-text-button-container-shape: 6px;
+    --mdc-outlined-text-field-container-shape: 6px;
+    --mdc-outlined-text-field-hover-outline-color: var(--mdc-outlined-text-field-outline-color);
+    --mat-standard-button-toggle-shape: 6px;
+  }
+
+  &-footer .mdc-button {
+    --mdc-text-button-container-height: 48px;
+    --mat-text-button-horizontal-padding: 24px;
+    --mat-text-button-state-layer-color: currentColor;
+
+    &.app-primary:not(:disabled) {
+      background: var(--sys-primary);
+      color: var(--sys-background);
+    }
+  }
+}

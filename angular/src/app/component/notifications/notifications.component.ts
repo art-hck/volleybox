@@ -12,7 +12,7 @@ import { OutletsService } from '../../common/service/outlets.service';
   imports: [MatModule, RouterLink],
   templateUrl: './notifications.component.html',
   styleUrl: './notifications.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class NotificationsComponent {
   readonly router = inject(Router);

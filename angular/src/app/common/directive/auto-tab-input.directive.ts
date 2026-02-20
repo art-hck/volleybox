@@ -1,9 +1,9 @@
-import { Directive, ElementRef, HostBinding, HostListener, inject, input } from '@angular/core';
+import { Directive, ElementRef, HostBinding, HostListener, inject, input, } from '@angular/core';
 import { NgControl } from '@angular/forms';
 
 @Directive({
   selector: 'input[appAutoTabInput]',
-  standalone: true
+  standalone: true,
 })
 export class AutoTabInputDirective {
   readonly el: HTMLInputElement = inject(ElementRef<HTMLInputElement>).nativeElement;
@@ -34,7 +34,6 @@ export class AutoTabInputDirective {
     const index = this.siblings().indexOf(this);
 
     if (!e.ctrlKey && e.key.length === 1 && /^\D$/.test(e.key)) e.preventDefault();
-    // if (!e.ctrlKey && e.key.length === 1) e.preventDefault();
 
     if (['Backspace', 'ArrowLeft'].includes(e.key) && this.el.selectionStart === 0 && index > 0) {
       if (e.key === 'ArrowLeft') e.preventDefault(); // Превентим двойной скачок ArrowLeft
@@ -45,13 +44,5 @@ export class AutoTabInputDirective {
       e.preventDefault();
       this.siblings().at(index + 1)?.el.focus();
     }
-    //
-    // if (/^\d$/.test(e.key)) {
-    //   if (!this.trigger()(this.control)) {
-    //     this.control.control?.setValue(this.el.value + e.key);
-    //     this.control.control?.markAsDirty();
-    //   }
-    //   if (this.trigger()(this.control)) this.siblings().at(index + 1)?.el.focus();
-    // }
   }
 }

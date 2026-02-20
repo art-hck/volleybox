@@ -1,0 +1,242 @@
+<mat-toolbar>
+  <button mat-icon-button mat-dialog-close class="app-responsive-modal-back">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div>
+    <div class="mat-title-large">
+      <span>Создать занятие</span>
+    </div>
+  </div>
+
+  <div class="app-flex-grow"></div>
+  <button mat-icon-button mat-dialog-close class="app-responsive-modal-close">
+    <mat-icon>close</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="app-responsive-modal-container">
+  <mat-stepper #stepper animationDuration="0" labelPosition="bottom" selectedIndex="0">
+    <mat-step [stepControl]="templateForm" label="Параметры" [hasError]="templateForm.invalid && !templateForm.untouched">
+      <ng-template matStepLabel>Параметры</ng-template>
+
+      <form [formGroup]="templateForm">
+        <div class="mat-title-medium ">Основные параметры</div>
+
+        <div class="app-flex-if-desktop" style="gap: 0 16px; margin: 16px 0 0">
+          <mat-form-field appearance="outline" floatLabel="always" class="app-flex-grow">
+            <mat-label>Тип занятия</mat-label>
+            <mat-select formControlName="typeId" placeholder="Не задан" hideSingleSelectionIndicator>
+              @for (eventType of entityService.eventTypes$ | async; track eventType.id) {
+                <mat-option [value]="eventType.id">{{ eventType.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" floatLabel="always" class="app-flex-grow">
+            <mat-label>Уровень</mat-label>
+            <mat-icon matPrefix>speed</mat-icon>
+            <mat-select formControlName="skillId" placeholder="Не задан" hideSingleSelectionIndicator>
+              @for (skill of entityService.skills$ | async; track skill.id) {
+                <mat-option [value]="skill.id">{{ skill.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="app-flex-if-desktop" style="gap: 0 16px">
+          <div style="flex: 1">
+            <mat-form-field appearance="outline" floatLabel="always">
+              <mat-label>Место</mat-label>
+              <mat-icon matPrefix>location_pin</mat-icon>
+              <mat-select formControlName="placeId" placeholder="Не задано" hideSingleSelectionIndicator>
+                @for (place of entityService.places$ | async; track place.id) {
+                  <mat-option [value]="place.id">{{ place.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div style="flex: 1">
+            <mat-form-field appearance="outline" floatLabel="always" class="app-flex-grow">
+              <mat-label>Тренер</mat-label>
+              <mat-icon matPrefix>sports</mat-icon>
+              <mat-select formControlName="coachId" placeholder="Без тренера" hideSingleSelectionIndicator>
+                <mat-option [value]="undefined">Без тренера</mat-option>
+                @for (coach of entityService.coaches$ | async; track coach.id) {
+                  <mat-option [value]="coach.id">{{ coach.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+        @if (!showExtra) {
+          <div class="app-flex app-justify-content-center">
+            <button type="button" mat-button (click)="showExtra = true">Дополнительные параметры</button>
+          </div>
+        } @else {
+          <div class="mat-title-medium" style="margin: 0 0 16px">Дополнительные параметры</div>
+
+          <div class="app-flex-if-desktop" style="gap: 0 16px;">
+            <div class="app-flex" style="gap: 0 16px">
+              <div class="app-flex-grow">
+                <mat-form-field appearance="outline" floatLabel="always">
+                  <mat-label>Длительность</mat-label>
+                  <mat-icon matPrefix>timelapse</mat-icon>
+                  <input matInput size="1" inputmode="numeric" formControlName="duration" style="width: calc(3ch + 1px)"/>
+                  <div matSuffix class="app-flex app-align-items-center">
+                    <span class="app-neutral-color">мин &nbsp;</span>
+                  </div>
+                </mat-form-field>
+              </div>
+              <div class="app-flex-grow">
+                <mat-form-field appearance="outline" floatLabel="always">
+                  <mat-label>Лимит</mat-label>
+                  <mat-icon matPrefix>groups</mat-icon>
+                  <input matInput formControlName="limit" inputmode="numeric" style="width: calc(2ch + 1px)"/>
+                  <div matSuffix class="app-flex app-align-items-center">
+                    <span class="app-neutral-color">чел &nbsp;</span>
+                  </div>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="app-flex app-flex-grow">
+              <mat-form-field appearance="outline" floatLabel="always" class="app-flex-grow">
+                <mat-label>Команда</mat-label>
+                <mat-icon matPrefix>local_police</mat-icon>
+                <mat-select formControlName="teamId" placeholder="Не выбрана" hideSingleSelectionIndicator>
+                  <mat-option [value]="undefined">Не выбрана</mat-option>
+                  @for (team of entityService.teams$ | async; track team.id) {
+                    <mat-option [value]="team.id">{{ team.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div>
+              <mat-form-field appearance="outline" floatLabel="always">
+                <mat-label>Пол</mat-label>
+                <mat-select panelWidth="auto" formControlName="teamId" placeholder="Любой" hideSingleSelectionIndicator>
+                  <mat-option [value]="undefined">Любой</mat-option>
+                  <mat-option [value]="'male'">Мужской</mat-option>
+                  <mat-option [value]="'female'">Женский</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        }
+
+      </form>
+    </mat-step>
+    <mat-step label="Периодичность" [hasError]="rruleForm.invalid && !rruleForm.untouched">
+      <form [formGroup]="rruleForm">
+        <div class="mat-title-medium app-if-desktop">Периодичность</div>
+        <div class="app-flex" style="flex-direction: column; margin: 16px 0 0">
+          <div class="app-flex-if-desktop" style="gap: 0 16px;">
+            <mat-form-field appearance="outline" floatLabel="always">
+              <mat-label>Период</mat-label>
+              <mat-date-range-input [rangePicker]="picker">
+                <input matStartDate formControlName="dtstart" placeholder="Начало" (focus)="picker.open()" readonly>
+                <input matEndDate formControlName="until" placeholder="Конец" (focus)="picker.open()" readonly>
+              </mat-date-range-input>
+              <mat-icon matPrefix>event</mat-icon>
+              <!--            <mat-datepicker-toggle matIconPrefix [for]="picker"></mat-datepicker-toggle>-->
+              <mat-date-range-picker #picker></mat-date-range-picker>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" floatLabel="always">
+              <mat-label>Количество</mat-label>
+              <!--              <mat-icon matPrefix>timelapse</mat-icon>-->
+              <input matInput size="1" inputmode="numeric" max="100" formControlName="count" placeholder="Не задано"/>
+            </mat-form-field>
+          </div>
+
+          <div class="app-flex" style="gap: 0 16px;">
+            <mat-form-field appearance="outline" floatLabel="always" style="min-width: 190px">
+              <mat-label>Частота</mat-label>
+              <mat-select placeholder="Каждый день" formControlName="freq" hideSingleSelectionIndicator>
+                <mat-option [value]="Frequency.DAILY">Ежедневно</mat-option>
+                <mat-option [value]="Frequency.WEEKLY">Еженежельно</mat-option>
+                <mat-option [value]="Frequency.MONTHLY">Ежемесячно</mat-option>
+                <mat-option [value]="Frequency.YEARLY">Ежегодно</mat-option>
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" floatLabel="always">
+              <mat-label>Время начала</mat-label>
+              <input matInput size="1" type="time" formControlName="time" placeholder="Не задано"/>
+            </mat-form-field>
+          </div>
+
+          <div class="app-flex-if-desktop" style="gap: 0 16px;">
+            <mat-form-field appearance="outline" floatLabel="always" style="margin-bottom: 16px">
+              <mat-label>Дни недели</mat-label>
+              <mat-select placeholder="Не выбраны" multiple formControlName="byweekday">
+                @for (weekday of weekdays; track weekday.key) {
+                  <mat-option [value]="weekday.key">{{ weekday.value | date: 'cccc' | titlecase }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" floatLabel="always" style="margin-bottom: 16px">
+              <mat-label>Месяцы</mat-label>
+              <mat-select placeholder="Не выбраны" multiple formControlName="bymonth">
+                @for (month of months; track month.key) {
+                  <mat-option [value]="month.key">{{ month.value | date: 'LLLL' | titlecase }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+          </div>
+
+        </div>
+
+      </form>
+    </mat-step>
+    <mat-step label="Результат">
+      @let rrule = rruleSignal();
+      @let count = rrule?.count() ?? 0;
+      <div class="app-flex-if-desktop" style="gap: 16px">
+        <div [style.flex]="1">
+          @if (stepper.selectedIndex === 2) {
+            <div style="margin: 5px">
+              <mat-card>
+                <mat-calendar class="summary" [dateClass]="highlightRules"></mat-calendar>
+              </mat-card>
+            </div>
+
+          }
+        </div>
+        <div [style.flex]="1">
+          <br/>
+          <div class="mat-title-medium ">Детали</div>
+          <div class="mat-body-medium">
+            <div>
+              Будет создано
+              <span class="app-bold" [ngPlural]="count">
+                <ng-template ngPluralCase="one">{{ count }} занятие</ng-template>
+                <ng-template ngPluralCase="few">{{ count }} занятия</ng-template>
+                <ng-template ngPluralCase="other">{{ count }} занятий</ng-template>
+              </span>
+            </div>
+            <br/>
+            <div>
+              @if (rrule?.isFullyConvertibleToText()) {
+                <div class="mat-title-medium">Текстовая расшифровка</div>
+                <span>{{ rrule?.toText() | capitalize }}</span>
+              }
+            </div>
+            <br/>
+          </div>
+        </div>
+      </div>
+    </mat-step>
+  </mat-stepper>
+
+  <div class="app-responsive-modal-footer">
+    <div class="app-flex-grow"></div>
+    @if (stepper.selectedIndex > 0) {
+      <button mat-button (click)="stepper.previous()">Назад</button>
+    }
+    @if (stepper.selectedIndex < 2) {
+      <button mat-button (click)="stepper.next()">Далее</button>
+    }
+    @if (stepper.selectedIndex === 2) {
+      <button mat-button (click)="submit()">Создать</button>
+    }
+  </div>
+</div>

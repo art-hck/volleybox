@@ -21,6 +21,10 @@ export class NotificationService {
     return this.#http.get<Notification[]>("api/notification", { withCredentials: true }).pipe(tap(items => this.notificationsSignal.set(items)));
   }
 
+  webPushLink(subscription: PushSubscription) {
+    return this.#http.put("api/notification/webPushLink", subscription, { withCredentials: true });
+  }
+
   clearNotifications() {
     this.notificationsSignal.set([]);
   }

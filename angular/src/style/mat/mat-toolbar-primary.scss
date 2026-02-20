@@ -6,7 +6,7 @@ mat-toolbar {
       gap: 10px;
     }
 
-    --mat-toolbar-container-background-color: var(--sys-primary);
+    --mat-toolbar-container-background-color: var(--app-toolbar-primary-background-color);
     --mat-toolbar-container-text-color: var(--sys-on-primary);
     --mat-text-button-state-layer-color: var(--sys-surface);
     --mat-icon-button-state-layer-color: var(--sys-surface);
@@ -19,7 +19,6 @@ mat-toolbar {
 }
 
 :root.app-dark mat-toolbar.app-primary {
-  --mat-toolbar-container-background-color: var(--sys-on-secondary);
   //--mat-toolbar-container-background-color: #232b34;
   --mat-toolbar-container-text-color: var(--sys-secondary);
   --mat-text-button-state-layer-color: var(--sys-on-surface);

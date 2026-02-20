@@ -10,7 +10,7 @@ export const MENU = new InjectionToken<Menu[]>('MenuToken', {
       {
         id: 'subscriptions',
         title: 'Абонементы',
-        link: '/',
+        link: ['', { outlets: { sidenav: ['subscriptions'] } }],
         icon: 'confirmation_number',
         roles: ['user'],
         hideOnDesktop: true,
@@ -21,6 +21,15 @@ export const MENU = new InjectionToken<Menu[]>('MenuToken', {
         link: ['', { outlets: { sidenav: ['events'] } }],
         icon: 'timer',
         roles: ['user'],
+        hideOnDesktop: true,
+        divider: true,
+      },
+      {
+        id: 'admin',
+        title: 'Управление',
+        link: [''],
+        icon: 'memory',
+        roles: ['admin'],
         hideOnDesktop: true,
         divider: true,
       },
@@ -42,7 +51,7 @@ export const MENU = new InjectionToken<Menu[]>('MenuToken', {
         title: 'Залы',
         link: '/places',
         icon: 'place',
-      }
+      },
     ];
   }
 });

@@ -5,6 +5,7 @@ import { UnauthorizedException } from '@nestjs/common/exceptions/unauthorized.ex
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 import { Code } from '../model/code';
+import { User } from '../../user/model/user';
 
 @Injectable()
 export class CodeService {
@@ -12,7 +13,7 @@ export class CodeService {
 
   constructor(private readonly smsRu: SMSRu) {}
 
-  async findIndexByPhone(phone: string) {
+  async findIndexByPhone(phone: User['phone']) {
     return this.codes.findIndex(c => c.phone === phone);
   }
 
@@ -20,7 +21,7 @@ export class CodeService {
     this.codes.splice(i, 1);
   }
 
-  async send(phone: string) {
+  async send(phone: User['phone']) {
     const code = await this.upsert(phone);
     return code;
     return this.smsRu.sendSms({
@@ -30,7 +31,7 @@ export class CodeService {
     });
   }
 
-  async upsert(phone: string) {
+  async upsert(phone: User['phone']) {
     const i = await this.findIndexByPhone(phone);
 
     const code = {
@@ -52,7 +53,7 @@ export class CodeService {
     return code;
   }
 
-  async verify(phone: string, codeValue: string) {
+  async verify(phone: User['phone'], codeValue: Code['value']) {
     const i = await this.findIndexByPhone(phone);
     if (!this.codes[i] || this.codes[i].value !== codeValue) throw new UnauthorizedException();
     if (isPast(this.codes[i].expired)) throw new GoneException();

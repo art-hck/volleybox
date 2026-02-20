@@ -1,0 +1,76 @@
+<ng-template
+  appOpenMatDialogFromTemplate width="360px"
+  className="app-event-modal"
+  (close)="router.navigate(['schedule'], { queryParamsHandling: 'preserve' })"
+>
+  <mat-toolbar>
+    <button mat-icon-button mat-dialog-close class="app-if-mobile">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <div class="app-flex-grow app-ellipsis mat-title-medium">Оценить тренировку</div>
+    <button mat-icon-button mat-dialog-close class="app-if-desktop">
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-toolbar>
+
+  <div class="app-responsive-modal-container app-flex" style="flex-direction: column">
+    @if (!submit) {
+      <div style="flex-grow: 1; display: grid; place-content: center;">
+        <div class="app-flex app-rate">
+          @for (value of [5, 4, 3, 2, 1]; track $index) {
+            <button mat-icon-button (click)="rate.setValue(value)" [class.active]="value <= (rate.value ?? 0)">
+              <mat-icon>star</mat-icon>
+              <mat-icon class="hover">star_border</mat-icon>
+            </button>
+          }
+        </div>
+        @if (rate.value) {
+          <div class="app-flex" style="gap: 10px; flex-direction: column">
+            @if (rate.value > 3) {
+              <h3 class="mat-body-medium app-text-center">Спасибо. Что особенно понравилось?</h3>
+              <mat-button-toggle>Уровень интенсивности тренировки</mat-button-toggle>
+              <mat-button-toggle>Соответствие уровня группы</mat-button-toggle>
+              <mat-button-toggle>Качество зала</mat-button-toggle>
+              <mat-button-toggle>Вовлеченность и уровень тренера</mat-button-toggle>
+            } @else {
+              <h3 class="mat-body-medium app-text-center">Жаль. Что именно было не так?</h3>
+              <mat-button-toggle>Низкий уровень интенсивности тренировки</mat-button-toggle>
+              <mat-button-toggle>Слишком слабая группа</mat-button-toggle>
+              <mat-button-toggle>Плохое качество зала</mat-button-toggle>
+              <mat-button-toggle>Тренер не вовлечен в процесс</mat-button-toggle>
+            }
+            @if (showTextarea) {
+              <mat-form-field style="width: 100%" appearance="outline">
+                <mat-label>Комментарий</mat-label>
+                <textarea matInput></textarea>
+              </mat-form-field>
+            } @else {
+              <button mat-button (click)="showTextarea = true">Оставить комментарий</button>
+            }
+            <br/>
+          </div>
+        }
+      </div>
+      <div class="app-responsive-modal-footer">
+        <button class="app-flex-grow app-primary" mat-button [disabled]="rate.invalid" (click)="submit=true">Отправить</button>
+      </div>
+    } @else {
+      <div style="flex-grow: 1; display: grid; place-content: center;">
+        <br/>
+        <div class="app-text-center mat-headline-small app-flex app-align-items-center" style="gap: 16px">
+          <mat-icon style="--app-icon-size: 40px; color: #038b00">check_circle</mat-icon>
+          <div>Спасибо за отзыв!</div>
+        </div>
+        <br/>
+      </div>
+      <div class="app-responsive-modal-footer">
+        <button class="app-flex-grow" mat-button mat-dialog-close>Закрыть</button>
+      </div>
+
+    }
+  </div>
+</ng-template>
+
+
+
+

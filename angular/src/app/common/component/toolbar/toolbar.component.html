@@ -20,7 +20,7 @@
   <!-- Desktop menu -->
   <div class="app-if-desktop app-justify-content-center">
     @for (item of menu; track $index) {
-      @if (!item.roles || user && hasRole(item.roles, user)) {
+      @if (user | hasRoles: item.roles) {
         <a
           class="mat-title-medium"
           mat-button

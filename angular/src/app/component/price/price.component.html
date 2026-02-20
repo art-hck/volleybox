@@ -58,9 +58,9 @@
       <mat-list-item>
         <mat-icon matListItemIcon>check_circle_outline</mat-icon>
         <span matListItemTitle [ngPlural]="+price.count">{{ price.count }}
-          <ng-template ngPluralCase="one">тренировка</ng-template>
-          <ng-template ngPluralCase="few">тренировки</ng-template>
-          <ng-template ngPluralCase="other">тренировок</ng-template>
+          <ng-template ngPluralCase="one">занятие</ng-template>
+          <ng-template ngPluralCase="few">занятия</ng-template>
+          <ng-template ngPluralCase="other">занятий</ng-template>
         </span>
 
       </mat-list-item>
@@ -70,7 +70,7 @@
       </mat-list-item>
       <mat-list-item>
         <mat-icon matListItemIcon>check_circle_outline</mat-icon>
-        <span matListItemTitle>До 14 человек на тренировке</span>
+        <span matListItemTitle>До 14 человек в группе</span>
       </mat-list-item>
       <mat-list-item>
         <mat-icon matListItemIcon>check_circle_outline</mat-icon>
@@ -86,7 +86,7 @@
       </mat-list-item>
       <mat-list-item>
         <mat-icon matListItemIcon>check_circle_outline</mat-icon>
-        <span matListItemTitle>Цена за одну тренировку 1000р</span>
+        <span matListItemTitle>Цена за одно занятие 1000р</span>
       </mat-list-item>
       <mat-list-item>
         <mat-icon matListItemIcon>check_circle_outline</mat-icon>
@@ -96,7 +96,7 @@
         <mat-list-item>
           <mat-icon matListItemIcon>check_circle_outline</mat-icon>
           <span matListItemTitle>
-            Первая тренировка
+            Первое занятие
           </span>
           <mat-slide-toggle matListItemMeta [formControl]="firstTime">
           </mat-slide-toggle>
@@ -108,7 +108,8 @@
       <div style="margin: 10px; flex: 1">
         @let loading = (loading$ | async)?.get(price.id);
         <button mat-flat-button style="width: 100%;" [disabled]="loading" (click)="buy(price.id)">
-          {{loading ? 'Загрузка...' : 'Купить'}}</button>
+          {{ loading ? 'Загрузка...' : 'Купить' }}
+        </button>
       </div>
     </mat-card-actions>
   </mat-card>

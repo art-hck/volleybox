@@ -3,16 +3,19 @@
 .app-responsive-backdrop {
   background: var(--mat-sidenav-scrim-color);
   &-no-transition {
-    transition: none;
+    transition: none!important;
   }
 }
 
 .app-responsive-modal {
   --mdc-dialog-container-shape: 8px;
+  --mat-dialog-container-max-width: calc(100dvw - 40px);
+  --mat-dialog-container-small-max-width: 100%;
 
   mat-toolbar {
     --mat-toolbar-container-background-color: var(--sys-surface-container);
     gap: 10px;
+
     .mat-mdc-button.active .mat-mdc-button-persistent-ripple::before {
       opacity: var(--mat-text-button-pressed-state-layer-opacity);
     }
@@ -21,9 +24,10 @@
   &-container {
     padding: 0 16px;
     box-sizing: border-box;
-    max-height: calc(90vh - var(--app-toolbar-height));
+    max-height: calc(100dvh - var(--app-toolbar-height) - 40px);
     color: var(--mat-sidenav-content-text-color, var(--mat-app-on-background));
     overflow: auto;
+    height: 100%;
   }
 
   & &-back {
@@ -40,7 +44,8 @@
     gap: 15px;
     position: sticky;
     flex-wrap: wrap;
-    bottom: 0
+    bottom: 0;
+    z-index: 1;
   }
 
 
@@ -52,11 +57,11 @@
   }
 
   .app-responsive-modal {
-    max-width: unset !important;
-    max-height: unset !important;
+    --mat-dialog-container-max-width: unset;
+    --mat-dialog-container-max-height: unset;
+    --mdc-dialog-container-shape: 0;
     width: 100% !important;
     height: 100% !important;
-    --mdc-dialog-container-shape: 0;
 
     &-container {
       max-height: calc(100% - var(--app-toolbar-height));
@@ -68,6 +73,15 @@
 
     & &-back {
       display: block;
+    }
+  }
+
+  /*
+  @TODO: Подумать как инкапсулировать в .app-responsive-modal
+  */
+  .mdc-dialog:not(.mdc-dialog--open) {
+    .mat-mdc-dialog-surface {
+      transform: translateX(20%);
     }
   }
 }

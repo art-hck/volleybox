@@ -1,18 +1,21 @@
-import { Event } from '../../schedule/model/event';
 import { Expose, Transform } from 'class-transformer';
+import { EventType } from '../../schedule/model/event-type';
+import { Uuid } from '../../prisma/model/uuid';
 
 export class SubscriptionBase {
-  @Expose() amount!: number;
-  @Expose() @Transform(({ obj: { eventTypes = [] } }) => (eventTypes as Event['type'][]).map(({ id }) => id)) eventTypeIds!: Event['type']['id'][];
+  @Expose() id!: Uuid;
+  @Expose() title!: string; // Название абонемента
+  @Expose() amount!: number; // Доступное количество занятий
+  @Expose() icon!: string; // Иконка
+  @Expose()
+  @Transform(({ obj: { eventTypes = [] } }) => (eventTypes as EventType[]).map(({ id }) => id))
+  eventTypeIds!: EventType['id'][];
 }
 
 export class Subscription extends SubscriptionBase {
-  @Expose() id!: string;
-  @Expose() title!: string; // Название абонемента
   @Expose() expiredDays!: number; // Срок действия абонемента
   @Expose() userLimit!: number; // Лимит учкастниов (только для информации)
   @Expose() price!: number; // Цена абонемента
-  @Expose() icon!: string; // Иконка
   @Expose() popular?: boolean; // Флаг популярности
   @Expose() oldPrice?: number; // Старая цена
   @Expose() firstPrice?: number; // Цена на для нового пользователя

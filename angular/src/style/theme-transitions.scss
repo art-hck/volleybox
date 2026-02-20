@@ -26,7 +26,7 @@
   .mat-display-medium,
   .mat-display-large,
   {
-    &:not(.app-no-transition) {
+    &:not(.app-no-transition):not(:empty) {
       transition: color var(--app-theme-transition-duration);
       will-change: color;
     }
@@ -80,5 +80,13 @@
   .mat-drawer-inner-container {
     transition: --app-scrollbar-color, --app-scrollbar-background;
     transition-duration: var(--app-theme-transition-duration);
+  }
+
+  .mdc-tab-indicator__content {
+    transition: var(--mat-tab-animation-duration, 250ms) transform cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .mat-mdc-form-field:not(.mat-form-field-no-animations) .mdc-floating-label {
+    transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
   }
 }

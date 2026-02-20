@@ -1,0 +1,261 @@
+.app-responsive-modal {
+  &-container {
+    position: relative;
+    --app-toolbar-height: 0px;
+  }
+
+  &-footer {
+    --mdc-icon-button-state-layer-size: 48px;
+    --mdc-text-button-container-height: 48px;
+    --mat-text-button-horizontal-padding: 24px;
+    --mdc-text-button-container-shape: 6px;
+    --mat-text-button-state-layer-color: currentColor;
+
+    .mdc-button:not(:disabled) {
+      background: var(--sys-primary);
+      color: var(--sys-background);
+      @media screen and (max-width: 600px) {
+        flex-grow: 1;
+      }
+    }
+  }
+}
+
+.app-event {
+  &-toolbar {
+    position: absolute;
+    right: 0;
+    top: 0;
+
+    &-desktop {
+      padding: 8px;
+    }
+
+    &-mobile {
+      left: 0;
+      z-index: 1;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+
+      @media screen and (min-width: 601px) {
+        padding: 32px;
+      }
+
+      button {
+        background: var(--sys-background);
+        box-shadow: 1px 1px 5px #00000030;
+      }
+    }
+  }
+
+  &-info {
+    &-space {
+      flex-grow: 1;
+      border-bottom: 1px var(--sys-surface-dim) dotted;
+      height: 16px;
+    }
+
+    p {
+      display: flex;
+      align-items: baseline;
+      margin: 8px 0;
+    }
+
+    .mat-body-medium mat-icon {
+      width: 24px;
+      vertical-align: middle;
+      margin-right: 5px;
+
+      &.help {
+        margin: 0;
+        cursor: pointer;
+        align-self: center;
+      }
+    }
+
+    &-content {
+      @media screen and (max-width: 600px) {
+        $overlap: 32px;
+        background: var(--sys-surface);
+        border-radius: $overlap;
+        margin: (-16px - $overlap) -16px 0;
+        padding: .1px 16px;
+        z-index: 1;
+        position: relative;
+        min-height: calc(100dvh - (48px + var(--footer-height, 0px)));
+
+        &.has-footer {
+          --footer-height: 65px;
+        }
+
+        &::after {
+          content: '';
+          position: absolute;
+          left: calc(50% - 24px);
+          top: 6px;
+          background: var(--sys-surface-dim);
+          height: 4px;
+          width: 48px;
+          border-radius: 4px;
+        }
+      }
+
+      &-warning {
+        background: var(--sys-error-container);
+        padding: 16px;
+        color: var(--sys-error);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin: 16px 0 0;
+        border-radius: 24px;
+
+        @media screen and (max-width: 600px) {
+          border-radius: 16px;
+        }
+
+        mat-icon {
+          --app-icon-size: 56px;
+          //font-size: 56px;
+          //width: 56px;
+          //height: 56px;
+          flex-shrink: 0;
+          display: block;
+        }
+
+        .desc {
+          margin-top: 5px;
+          font-size: 13px;
+        }
+      }
+
+      &-main {
+        display: flex;
+        gap: 16px;
+        padding: 16px 0;
+        justify-content: space-around;
+        flex-wrap: wrap;
+        --app-icon-size: 40px;
+        @media screen and (min-width: 601px) {
+          --app-icon-size: 48px;
+
+          & > div {
+            flex-direction: column;
+            text-align: center;
+          }
+        }
+
+        & > div {
+          flex: 1;
+          display: flex;
+          align-items: center;
+          gap: 8px 16px;
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 24px;
+          }
+
+          & > :first-child {
+            border-radius: 24px;
+            height: calc(var(--app-icon-size) + 16px);
+            width: calc(var(--app-icon-size) + 16px);
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--sys-surface-container-highest);
+            color: var(--sys-outline);
+          }
+        }
+      }
+
+      &-tabs {
+        @media screen and (min-width: 601px) {
+          --mdc-secondary-navigation-tab-container-height: 36px;
+          --mat-tab-header-label-text-line-height: 36px;
+        }
+
+        ::ng-deep {
+          .mat-mdc-tab {
+            @media screen and (max-width: 600px) {
+              &.mdc-tab {
+                padding: 0 16px;
+                min-width: 0;
+                flex-grow: 1;
+
+                .mdc-tab__ripple:before, .mat-mdc-tab-ripple {
+                  border-top-left-radius: 4px;
+                  border-top-right-radius: 4px;
+                }
+              }
+
+              &-header {
+                margin: 0 -16px;
+                position: sticky;
+                top: 0;
+                background: var(--sys-surface);
+                z-index: 2;
+              }
+            }
+
+            &-body-wrapper {
+              transition-duration: 300ms;
+            }
+          }
+        }
+
+      }
+    }
+  }
+
+  &-members {
+    @media screen and (min-width: 601px) {
+      width: 300px;
+      flex-shrink: 0;
+    }
+
+    &-avatar {
+      --avatar-size: 40px;
+      color: #fff;
+      border-radius: var(--avatar-size);
+      width: var(--avatar-size);
+      height: var(--avatar-size);
+      line-height: var(--avatar-size);
+      text-align: center;
+      flex-shrink: 0;
+    }
+  }
+}
+
+.app-chip {
+  font-size: 12px;
+  padding: 0 5px;
+  min-width: 22px;
+  height: 22px;
+  justify-content: center;
+  align-items: center;
+}
+
+.mat-badge-content {
+  left: calc(100% - 5px);
+  bottom: calc(100% - 5px);
+}
+
+@media (pointer: fine) {
+  .app-responsive-modal-container {
+    &::-webkit-scrollbar {
+      height: 16px;
+      width: 16px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-width: 5px;
+      border-radius: 999px;
+    }
+  }
+}

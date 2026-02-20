@@ -1,0 +1,27 @@
+@use '@angular/material/index' as mat;
+
+mat-expansion-panel {
+  --mat-expansion-header-hover-state-layer-color: transperent;
+
+  mat-expansion-panel-header {
+    padding-right: 16px;
+  }
+
+  &:first-child {
+    margin-top: 15px;
+  }
+}
+
+.app-filter-footer {
+  position: sticky;
+  bottom: 0;
+  background: var(--sys-surface);
+  border-top: 1px var(--sys-surface-dim) solid;
+  gap: 10px;
+  padding: 10px 24px;
+
+  button.mat-mdc-icon-button {
+    --mdc-icon-button-icon-size: 28px;
+    color: var(--sys-on-surface-variant);
+  }
+}

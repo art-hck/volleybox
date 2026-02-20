@@ -17,7 +17,6 @@ export class StringToColorPipe implements PipeTransform {
     'var(--app-color-nick-9)',
     'var(--app-color-nick-10)',
     'var(--app-color-nick-11)',
-    'var(--app-color-nick-12)',
     // '#3f51b5',
     // '#e91e63',
     // '#9c27b0',

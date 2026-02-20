@@ -1,0 +1,19 @@
+<form [formGroup]="form" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+  <mat-card>
+    <mat-card-content>
+      <div class="mat-title-medium">Отмена тренировки</div>
+      <div class="app-flex" style="flex-direction: column; margin-top: 16px">
+        <mat-form-field class="app-flex-grow" appearance="outline">
+          <mat-label>Причина отмены</mat-label>
+          <textarea matInput formControlName="description" cdkFocusInitial></textarea>
+        </mat-form-field>
+        <mat-checkbox formControlName="sendNotification">Разослать уведомление участникам</mat-checkbox>
+        <mat-checkbox formControlName="refund">Оформить возврат участникам</mat-checkbox>
+      </div>
+    </mat-card-content>
+    <mat-card-actions class="app-justify-content-flex-end" [style.gap.px]="8">
+      <button mat-button [mat-dialog-close]="false">Отмена</button>
+      <button mat-button [mat-dialog-close]="form.getRawValue()">Отменить тренировку</button>
+    </mat-card-actions>
+  </mat-card>
+</form>

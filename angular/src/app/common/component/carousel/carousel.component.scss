@@ -1,0 +1,125 @@
+.app-event-carousel {
+  display: flex;
+  overflow: scroll;
+
+  margin: 16px 0;
+  border-radius: 24px;
+  scrollbar-width: none;
+  aspect-ratio: 16/9;
+
+  @media screen and (max-width: 600px) {
+    border-radius: 0;
+    aspect-ratio: 6/5;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &-container {
+    position: relative;
+    @media screen and (max-width: 600px) {
+      margin: -16px -16px 0;
+      position: sticky;
+      top: 0;
+    }
+
+    .app-event-carousel-backdrop {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      background: #332f37;
+      opacity: var(--carousel-backdrop-opacity, 0);
+      will-change: opacity;
+      pointer-events: var(--carousel-backdrop-pointer-events, none);
+      display: none;
+      @media screen and (max-width: 600px) {
+        display: block;
+      }
+    }
+
+    .indicator {
+      display: flex;
+      gap: 8px;
+      width: 30%;
+      min-width: 180px;
+
+      &-container {
+        position: absolute;
+        bottom: 16px;
+        left: 0;
+        right: 0;
+        justify-content: center;
+        display: flex;
+        @media screen and (max-width: 600px) {
+          bottom: 48px;
+        }
+      }
+
+      div {
+        flex: 1;
+        height: 3px;
+        border-radius: 3px;
+        transition: background 300ms;
+        background: #ffffff50;
+        border: none;
+
+        &:hover {
+          background: #ffffff80;
+
+          &:after {
+            background: #ffffff10;
+          }
+        }
+
+        &.active {
+          background: #ffffff;
+        }
+
+        &:after {
+          content: "";
+          display: block;
+          width: calc(100% + 10px);
+          height: 25px;
+          margin-left: -5px;
+          margin-top: -11px;
+          cursor: pointer;
+          border-radius: 8px;
+          transition: background 300ms;
+        }
+      }
+    }
+
+    .next,
+    .prev {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      top: 0;
+      bottom: 0;
+      mask: url("/sliderPrevArrow.ed7da444.svg") center no-repeat;
+      width: 48px;
+      background-color: var(--sys-surface);
+    }
+
+    .prev {
+      left: 0;
+    }
+
+    .next {
+      right: 0;
+      transform: scaleX(-1);
+    }
+  }
+
+  img {
+    display: block;
+    min-width: 100%;
+    width: 100%;
+    flex-basis: 100%;
+    object-fit: cover;
+  }
+}

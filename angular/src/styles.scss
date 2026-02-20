@@ -1,26 +1,27 @@
-@use '@angular/material/index' as mat;
+@forward "style/theme-transitions";
+@forward "style/app-defaults";
+@forward "style/app-helpers";
+@forward "style/app-rate";
+@forward "style/app-chip";
+@forward "style/app-user-card";
+@forward "style/app-user-awards";
+
+@forward "style/mat/mat-dialog";
+@forward "style/mat/mat-badge";
+@forward "style/mat/mat-sidenav";
+@forward "style/mat/mat-toolbar-primary";
+@forward "style/mat/mat-tab";
+@forward "style/mat/mat-progress-bar";
+@forward "style/mat/mat-icon";
+@forward "style/mat/mat-form-field";
+@forward "style/mat/mat-menu";
+@forward "style/mat/mat-theme-fixes";
+//@forward "@angular/material/prebuilt-themes/azure-blue.css";
+
+@use '@angular/material' as mat;
 
 @include mat.core();
 
-@import "style/app-defaults";
-@import "style/app-helpers";
-@import "style/theme-transitions";
-@import "style/app-rate";
-@import "style/app-chip";
-
-@import "style/mat/mat-dialog";
-@import "style/mat/mat-badge";
-@import "style/mat/mat-sidenav";
-@import "style/mat/mat-toolbar-primary";
-@import "style/mat/mat-tab";
-@import "style/mat/mat-progress-bar";
-@import "style/mat/mat-icon";
-@import "style/mat/mat-form-field";
-@import "style/mat/mat-menu";
-//@import "@angular/material/prebuilt-themes/azure-blue.css";
-:root {
-  transition: all 1000ms ease-out!important;
-}
 body {
   $theme: mat.define-theme((color: (use-system-variables: true), density: (scale: 0)));
   @include mat.all-component-themes($theme);

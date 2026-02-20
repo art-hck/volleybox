@@ -1,20 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatModule } from '../../module/mat.module';
 import { RouterModule } from '@angular/router';
 import { MENU } from '../../token/menu.token';
 import { ThemeService } from '../../service/theme.service';
 import { CommonModule, I18nPluralPipe, NgLocalization } from '@angular/common';
-import { User } from '@nest/src/user/model/user';
 import { OutletsService } from '../../service/outlets.service';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { isAfter, isFuture } from 'date-fns';
+import { isAfter, isFuture, isPast } from 'date-fns';
 import { HumanizeDatePipe } from '../../pipe/humanize-date.pipe';
 import { SidebarMenuUserComponent } from './sidebar-menu-user/sidebar-menu-user.component';
 import { UserService } from '../../service/user.service';
+import { HasRolesPipe } from '../../pipe/has-roles.pipe';
+import { map, of, withLatestFrom } from 'rxjs';
 
 @Component({
   selector: 'app-sidebar-menu',
-  imports: [MatModule, RouterModule, CommonModule, SidebarMenuUserComponent],
+  standalone: true,
+  imports: [MatModule, RouterModule, CommonModule, SidebarMenuUserComponent, HasRolesPipe],
   templateUrl: './sidebar-menu.component.html',
   styleUrl: './sidebar-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,47 +24,46 @@ export default class SidebarMenuComponent {
   readonly #humanizeDatePipe = new HumanizeDatePipe();
   readonly #i18nPluralPipe = new I18nPluralPipe(inject(NgLocalization));
   readonly #outletsService = inject(OutletsService);
-  readonly #menu = inject(MENU);
+  readonly #userService = inject(UserService);
 
-  readonly userService = inject(UserService);
   readonly themeService = inject(ThemeService);
   readonly sidenav = this.#outletsService.getSidenav('left');
-  readonly user$ = this.userService.user$;
-  readonly userInfoSignal = toSignal(this.userService.userInfo$);
-  readonly futureEventsSignal = computed(() => this.#filterFutureSortByDate(this.userInfoSignal()?.events, 'date'));
-  readonly futureSubscriptionsSignal = computed(
-    () => this.#filterFutureSortByDate(this.userInfoSignal()?.subscriptions, 'expired', item => item.amount - item.eventIds.length)
+  readonly user$ = this.#userService.user$;
+  readonly menu$ = of(inject(MENU)).pipe(
+    withLatestFrom(this.#userService.userEvents$, this.#userService.userSubscriptions$),
+    map(([menu, userEvents, userSubscriptions]) => {
+      const subscriptionsMenuItem = menu.find(({ id }) => id === 'subscriptions');
+      const eventMenuItem = menu.find(({ id }) => id === 'events');
+
+      if (subscriptionsMenuItem) {
+        const futureSubscriptions = this.#filterFutureSortByDate(userSubscriptions, 'expired', item => item.subscription.amount - item.eventIds.length)
+          .filter(item => !item.frozenStart || !item.frozenEnd || isFuture(item.frozenStart) || isPast(item.frozenEnd));
+        const nearestSubscription = futureSubscriptions[0];
+        const total = nearestSubscription ? nearestSubscription.subscription.amount - nearestSubscription.eventIds.length : 0;
+        const expired = this.#humanizeDatePipe.transform(nearestSubscription?.expired, 'd MMMM');
+        subscriptionsMenuItem.counter = futureSubscriptions.length;
+        subscriptionsMenuItem.description = this.#i18nPluralPipe.transform(total, {
+          one: `# занятие до ${expired}`,
+          few: `# занятия до ${expired}`,
+          other: `# занятий до ${expired}`,
+          "=0": `У вас нет абонементов`,
+        });
+      }
+
+      if (eventMenuItem) {
+        const futureEvents = this.#filterFutureSortByDate(userEvents, 'date');
+        const nearestEvent = futureEvents[0];
+        eventMenuItem.counter = futureEvents.length;
+        if (nearestEvent) {
+          eventMenuItem.description = `${this.#humanizeDatePipe.transform(nearestEvent.date, 'd MMMM')} ${nearestEvent.type.shortName.toLowerCase()}`;
+        } else {
+          eventMenuItem.description = 'Вы никуда не записаны';
+        }
+      }
+
+      return menu;
+    })
   );
-  readonly nearestSubscription = computed(() => this.futureSubscriptionsSignal().at(0));
-  readonly menu = computed(() => {
-    const subscriptionsMenuItem = this.#menu.find(({ id }) => id === 'subscriptions')!;
-    const eventMenuItem = this.#menu.find(({ id }) => id === 'events')!;
-    const nearestSubscription = this.nearestSubscription();
-    subscriptionsMenuItem.counter = this.futureSubscriptionsSignal().length;
-    eventMenuItem.counter = this.futureEventsSignal().length;
-
-    const total = nearestSubscription ? nearestSubscription.amount - nearestSubscription.eventIds.length : 0;
-    const expired = this.#humanizeDatePipe.transform(nearestSubscription?.expired, 'd MMMM');
-    subscriptionsMenuItem.description = this.#i18nPluralPipe.transform(total, {
-      one: `# занятие до ${expired}`,
-      few: `# занятия до ${expired}`,
-      other: `# занятий до ${expired}`,
-      "=0": `У вас нет абонементов`,
-    });
-
-    const nearestEvent = this.futureEventsSignal().at(0);
-    if (nearestEvent) {
-      eventMenuItem.description = `${this.#humanizeDatePipe.transform(nearestEvent.date, 'd MMMM')} ${nearestEvent.type.shortName.toLowerCase()}`;
-    } else {
-      eventMenuItem.description = 'Вы никуда не записаны';
-    }
-
-    return [...this.#menu];
-  });
-
-  hasRole(roles: User['roles'], user: User): boolean {
-    return user.roles.some(role => roles.includes(role));
-  }
 
   #filterFutureSortByDate<T, P extends keyof T>(items: T[] | undefined, prop: P, getTotal?: (item: T) => number): T[] {
     return (items ?? [])

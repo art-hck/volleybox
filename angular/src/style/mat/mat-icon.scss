@@ -13,6 +13,10 @@
     height: var(--app-icon-size, var(--app-icon-default-size));
   }
 
+  .mat-step-icon .mat-icon {
+    --app-icon-default-size: 16px;
+  }
+
   .mat-mdc-button > .mat-icon,
   .mat-mdc-unelevated-button > .mat-icon,
   .mat-mdc-raised-button > .mat-icon,

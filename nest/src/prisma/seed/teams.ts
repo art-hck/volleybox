@@ -1,4 +1,4 @@
-import { Team } from '../../user/model/team';
+import { Team } from '../../team/model/team';
 
 export const teams: Team[] = [
   {

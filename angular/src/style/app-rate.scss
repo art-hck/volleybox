@@ -1,9 +1,16 @@
 .app-rate {
   flex-direction: row-reverse;
   justify-content: center;
+  margin: 16px 0;
 
   mat-icon:not(.hover) {
     display: none;
+  }
+
+  button {
+    --app-icon-size: 40px;
+    --mdc-icon-button-state-layer-size: 64px;
+    --mdc-icon-button-icon-size: 40px;
   }
 
   button:hover,

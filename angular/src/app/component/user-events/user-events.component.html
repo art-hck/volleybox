@@ -7,7 +7,7 @@
 </mat-toolbar>
 
 <div class="app-timeline">
-  @let userEvents = userEvents$ | async ;
+  @let userEvents = userEvents$ | async;
   @for (event of userEvents; track event.id) {
     <!-- Timeline row -->
     <div class="app-timeline-row" [class.canceled]="event.canceled" [class.big-icon]="event.canceled || event.isPopular">
@@ -24,7 +24,7 @@
       <div class="app-timeline-row-icon">
         @if (event.canceled) {
           <mat-icon style="color: var(--sys-error)">error</mat-icon>
-        } @else if (event.isPopular){
+        } @else if (event.isPopular) {
           <mat-icon style="color: #944aff">offline_bolt</mat-icon>
         } @else {
           <i

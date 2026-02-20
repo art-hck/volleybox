@@ -1,18 +1,29 @@
 <mat-sidenav-container>
   <mat-sidenav-content>
-    <h1 class="mat-display-large" style="text-align: center; margin: 50px auto">places works!</h1>
-    <style>
-      pre {
-        width: 360px;
-        white-space: pre-wrap;
-        margin: auto;
-        overflow: auto;
-        word-wrap: break-word;
+    <h1 class="mat-display-large" style="text-align: center; margin: 50px auto">
+      Залы
+    </h1>
+    <mat-card style="margin: 16px">
+      <mat-card-content>
+        <div class="mat-body-medium">
+          Школа Volleybox выбирает для своих тренировок только лучшие залы
+          Москвы, которые прошли тщательный отбор. В наших залах - специальное
+          напольное покрытие, поддержание комфортной температуры кондиционерами,
+          хорошее освещение. Все залы расположены в удобных локациях с высокой
+          транспортной доступностью и бесплатными парковками.
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="app-flex" style="margin: 16px; gap: 16px; justify-content: center">
+      @for (place of places$ | async; track place.id) {
+        <mat-card>
+          <mat-card-content>
+            <div class="mat-title-medium">{{ place.name }}</div>
+            <div class="mat-body-medium">{{ place.address }}</div>
+          </mat-card-content>
+        </mat-card>
       }
-    </style>
-    @let subscription = subscription$ || undefined | async;
-    @if (subscription) {
-      <pre>{{subscription$ || undefined | async | json}}</pre>
-    }
+    </div>
   </mat-sidenav-content>
 </mat-sidenav-container>

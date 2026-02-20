@@ -1,5 +1,5 @@
 .app-user-menu {
-  .avatar {
+  .app-user-menu-avatar {
     --avatar-size: 64px;
     color: #fff;
     border-radius: var(--avatar-size);
@@ -22,10 +22,10 @@
     //color: white;
     font-size: 12px;
   }
+
   .mat-mdc-menu-item:not(:hover) {
     &.cdk-program-focused {
       background: transparent;
     }
   }
-
 }

@@ -1,6 +1,7 @@
 .mat-mdc-list-item {
   --mdc-list-list-item-one-line-container-height: 32px;
 }
+
 .mat-mdc-list-item-title {
   font-size: 14px;
   line-height: 1em;
@@ -19,6 +20,7 @@
     margin: 70px auto 20px;
   }
 }
+
 @media screen and (max-width: 960px) {
   mat-card {
     height: 100%;
@@ -30,21 +32,27 @@
     margin: 0 auto;
   }
 
-
-
   mat-sidenav-content {
     height: 100%;
-
   }
   mat-tab-group {
     height: calc(100% - 64px);
-    ::ng-deep .mat-mdc-tab-body-wrapper{
+
+    ::ng-deep .mat-mdc-tab-body-wrapper {
       flex: 1;
     }
   }
 }
 
-
 mat-sidenav-container ::ng-deep .mdc-tab {
   min-width: 70px;
 }
+
+
+// стили для элемента ценника
+//background: #fff;
+//border: none;
+//box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+//padding: 8px 16px;
+//border-radius: 8px;
+//}

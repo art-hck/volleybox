@@ -38,13 +38,5 @@ a {
       background-color: var(--app-scrollbar-color);
       border: 2px solid var(--app-scrollbar-background);
     }
-
-    &::-webkit-scrollbar-thumb:hover {
-      background-color: var(--app-scrollbar-color-hover);
-    }
-
-    &::-webkit-scrollbar-thumb:active {
-      background-color: var(--app-scrollbar-color-active);
-    }
   }
 }

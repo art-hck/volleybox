@@ -31,6 +31,7 @@ model User {
   eventInstanceSubstitution EventInstance[]    @relation("EventInstanceSubstitution")
   userSubscriptions         UserSubscription[]
   notifications             Notification[]
+  webPushClients            WebPushClient[]
   skillId                   String?            @db.Uuid
 }
 
@@ -60,17 +61,36 @@ model EventType {
   shortName String
   weight    Int
 
-  eventTemplates    EventTemplate[]
-  subscriptions     Subscription[]
-  userSubscriptions UserSubscription[]
+  eventTemplates EventTemplate[]
+  subscriptions  Subscription[]
+}
+
+model EventPlaceExtra {
+  id    String @id @default(uuid()) @db.Uuid
+  label String
+  value String
+
+  place   EventPlace @relation(fields: [placeId], references: [id], onDelete: Cascade)
+  placeId String     @db.Uuid
+}
+
+model EventPlaceGeo {
+  id    String      @id @default(uuid()) @db.Uuid
+  lat   Float
+  long  Float
+  place EventPlace?
 }
 
 model EventPlace {
-  id    String @id @default(uuid()) @db.Uuid
-  name  String
-  image String
+  id          String            @id @default(uuid()) @db.Uuid
+  name        String
+  image       String
+  address     String
+  coordinates EventPlaceGeo?    @relation(fields: [eventPlaceGeoId], references: [id], onDelete: SetNull)
+  extra       EventPlaceExtra[]
 
-  eventTemplates EventTemplate[]
+  eventTemplates  EventTemplate[]
+  eventPlaceGeoId String?         @unique @db.Uuid
 }
 
 model EventRate {
@@ -130,44 +150,68 @@ model EventInstance {
 }
 
 model Subscription {
-  id          String      @id @default(uuid()) @db.Uuid
-  title       String
-  amount      Int
-  expiredDays Int
-  userLimit   Int
-  price       Int
-  icon        String
-  eventTypes  EventType[]
-  popular     Boolean?
-  oldPrice    Int?
-  firstPrice  Int?
-  primary     Boolean?
+  id                String             @id @default(uuid()) @db.Uuid
+  title             String
+  amount            Int
+  expiredDays       Int
+  userLimit         Int
+  price             Int
+  icon              String
+  eventTypes        EventType[]
+  popular           Boolean?
+  oldPrice          Int?
+  firstPrice        Int?
+  primary           Boolean?
+  userSubscriptions UserSubscription[]
 }
 
 model UserSubscription {
-  id              String          @id @default(uuid()) @db.Uuid
-  userId          String          @db.Uuid
-  expired         DateTime
-  events          EventInstance[]
-  amount          Int
-  eventTypes      EventType[]
-  expiredNotified Boolean?
-  amountNotified  Boolean?
+  id               String          @id @default(uuid()) @db.Uuid
+  userId           String          @db.Uuid
+  expired          DateTime
+  created          DateTime        @default(now())
+  events           EventInstance[]
+  subscription     Subscription    @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  expiredNotified  Boolean?
+  amountNotified   Boolean?
+  pristineNotified Boolean?
+  frozenStart      DateTime?
+  frozenEnd        DateTime?
+
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionId String @db.Uuid
+}
+
+model Notification {
+  id          String               @id @default(uuid()) @db.Uuid
+  userId      String               @db.Uuid
+  title       String
+  description String
+  icon        String
+  unread      Boolean              @default(true)
+  date        DateTime             @default(now())
+  priority    NotificationPriority
+  routerLink  Json
+  image       String?
+  smallImage  String?
+  webPushLink String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model Notification {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String   @db.Uuid
-  title       String
-  description String
-  icon        String
-  unread      Boolean  @default(true)
-  date        DateTime @default(now())
-  routerLink  Json
+model WebPushClient {
+  id           String  @id @default(uuid()) @db.Uuid
+  hash         String  @unique
+  userId       String  @db.Uuid
+  subscription Json
+  agent        String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum NotificationPriority {
+  low
+  high
 }
 
 enum Role {

@@ -26,7 +26,10 @@ export default class PriceComponent {
   readonly pricesExtended$ = this.allPrices$.pipe(map(s => s.filter(s => !s.primary)));
   readonly prices$ = this.allPrices$.pipe(map(s => s.filter(s => s.primary)));
   readonly loadingIndicators = new Map<string, boolean>();
-  readonly loading$ = this.#loading$.pipe(debounceTime(100), scan((map: Map<string, boolean>, { id, isLoading }) => map.set(id, isLoading), new Map()));
+  readonly loading$ = this.#loading$.pipe(debounceTime(100), scan((map: Map<string, boolean>, {
+    id,
+    isLoading
+  }) => map.set(id, isLoading), new Map()));
 
   buy(id: string) {
     this.loadingIndicators.set(id, true);
@@ -34,7 +37,7 @@ export default class PriceComponent {
     this.subscriptionService.buy(id).pipe(
       tap(() => this.loadingIndicators.set(id, false)),
       tap(() => this.#loading$.next({ id, isLoading: false })),
-      tap(() => this.snackBar.open('Вы приобрели абонемент, теперь можно записаться на тренировку', '', { duration: 1000 })),
+      tap(() => this.snackBar.open('Вы приобрели абонемент, теперь можно записаться на занятие', '', { duration: 1000 })),
       takeUntilDestroyed(this.#destroyRef)
     ).subscribe();
   }

@@ -19,7 +19,8 @@ export const unauthorizedErrorInterceptor: HttpInterceptorFn = (req, next) => {
         router.navigate(['', { outlets: { modal: ['auth'] } }]);
         return merge(
           authService.cancelAuth$.pipe(switchMap(() => throwError(() => e))),
-          authService.isSignedIn$.pipe(filter(Boolean), switchMap(() => appendHeaderAuthorization(req, next, authService.getTokens().token))));
+          authService.isSignedIn$.pipe(filter(Boolean), switchMap(() => appendHeaderAuthorization(req, next, authService.getTokens().token)))
+        );
       }
 
       return throwError(() => e);

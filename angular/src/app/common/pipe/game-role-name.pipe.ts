@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { User } from '@nest/src/user/model/user';
+import { gameRoles } from '../model/game-roles';
 
 @Pipe({
   name: 'gameRoleName',
@@ -7,15 +8,7 @@ import { User } from '@nest/src/user/model/user';
 })
 export class GameRoleNamePipe implements PipeTransform {
 
-  readonly roleNames: Record<NonNullable<User['gameRoles']>[number], string> = {
-    setter: 'Связующий',
-    hitter: 'Доигровщик',
-    blocker: 'Центральный блокирующий',
-    libero: 'Либеро',
-    diagonal: 'Диагональный'
-  };
-
-  transform(gameRoles: User['gameRoles']): string[] | undefined {
-    return gameRoles?.map(role => this.roleNames[role]);
+  transform(userGameRoles: User['gameRoles']): string[] | undefined {
+    return userGameRoles?.map(role => gameRoles[role]);
   }
 }

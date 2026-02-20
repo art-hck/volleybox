@@ -1,0 +1,332 @@
+@let event = event$ | async;
+@let user = user$ | async;
+@let members = members$ | async;
+@let isAdmin = user | hasRoles: ['admin'];
+@if (event) {
+  <ng-template
+    appOpenMatDialogFromTemplate
+    width="1024px"
+    className="app-event-modal"
+    (close)="router.navigate(['schedule'], { queryParamsHandling: 'preserve' })"
+  >
+    <div class="app-responsive-modal-container" #modalContainerEl (scroll)="carousel.setBackdropOpacity(modalContainerEl.scrollTop)">
+      <!-- Desktop toolbar -->
+      <div class="app-event-toolbar app-event-toolbar-desktop app-if-desktop">
+        <button
+          mat-icon-button
+          [matTooltip]="isWatch ? 'Перестать следить' : 'Следить за тренировкой'"
+          [matTooltipShowDelay]="300"
+          (click)="isWatch = !isWatch">
+          <mat-icon>{{ isWatch ? 'notifications_off' : 'notification_add' }}</mat-icon>
+        </button>
+        <button mat-icon-button mat-dialog-close>
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Mobile toolbar -->
+      <div class="app-event-toolbar app-event-toolbar-mobile app-if-mobile">
+        <button mat-icon-button mat-dialog-close>
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+        <div class="app-flex-grow"></div>
+        <button mat-icon-button (click)="isWatch = !isWatch">
+          <mat-icon>{{ isWatch ? 'notifications_off' : 'notification_add' }}</mat-icon>
+        </button>
+
+        <button mat-icon-button matTooltip="Поделиться" [matTooltipShowDelay]="300" (click)="share()">
+          <mat-icon>share</mat-icon>
+        </button>
+
+        <button mat-icon-button [matMenuTriggerFor]="adminMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </div>
+
+      <div class="app-flex flex-column-mobile" [style.gap]="'0 16px'">
+        <div class="app-flex-grow">
+          <div class="app-event-info">
+            <!-- Carousel -->
+            <app-carousel #carousel [content]="placeImages" (backdropClick)="modalContainerEl.scrollTo( {top: 0, behavior: 'smooth'})"/>
+
+            <div class="app-event-info-content" [class.has-footer]="(event.date | isFuture) || isAdmin">
+
+              <!-- Warning -->
+              @if (event.warning) {
+                <div class="app-event-info-content-warning">
+                  <mat-icon>warning_amber</mat-icon>
+                  <div>
+                    <div class="app-bold">
+                      <span>{{ event.warning.title }}</span>
+                    </div>
+                    <div class="desc app-thin">
+                      <span>{{ event.warning.description }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- Main info (icons) -->
+              @let coach = event.substitution ?? event.coach;
+              <div class="app-event-info-content-main">
+                @if (coach) {
+                  <div>
+                    <div matBadge="!" matBadgeSize="large" [matBadgeHidden]="!event.substitution" [matBadgeDescription]="'123'">
+                      <img [src]="coach.avatar" [attr.alt]="coach.name"/>
+                    </div>
+                    <div class="app-ellipsis">
+                      <div class="mat-title-medium">{{ coach.name }}</div>
+                      <div class="mat-body-medium app-neutral-color">
+                        Тренер {{ event.substitution ? '(замена)' : '' }}
+                      </div>
+                    </div>
+                  </div>
+                } @else {
+                  <div>
+                    <div>
+                      <mat-icon>sports_volleyball</mat-icon>
+                    </div>
+                    <div class="app-ellipsis">
+                      <div class="mat-title-medium">{{ event.type.shortName }}</div>
+                      <div class="mat-body-medium app-neutral-color">
+                        Без тренера
+                      </div>
+                    </div>
+                  </div>
+                }
+                <div>
+                  <div>
+                    <mat-icon>schedule</mat-icon>
+                  </div>
+                  <div class="app-ellipsis">
+                    <div class="mat-title-medium">{{ event.date | humanizeDate: 'd MMMM' | capitalize }}, {{ event.date | date: 'HH:mm' }}
+                    </div>
+                    <div class="mat-body-medium app-neutral-color">
+                      Длительность {{ event.date | duration: (event.date | addToDate: { minutes: event.duration }) }}
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <div>
+                    <mat-icon>location_pin</mat-icon>
+                  </div>
+                  <div class="app-ellipsis">
+                    <div class="mat-title-medium">{{ event.place.name }}</div>
+                    <div class="mat-body-medium app-neutral-color">
+                      @if (event.place.coordinates) {
+                        <a class="app-if-mobile"
+                           href="geo:{{event.place.coordinates.lat}},{{event.place.coordinates.long}}">{{ event.place.address }}</a>
+                      }
+                      <span [class.app-if-desktop]="event.place.coordinates">{{ event.place.address }}</span>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div #tabContainer class="app-event-info-content-tabs">
+                <mat-tab-group
+                  [mat-stretch-tabs]="false"
+                  dynamicHeight
+                  disablePagination
+                  [animationDuration]="300"
+                  (selectedTabChange)="scrollToTab(modalContainerEl, tabContainer)"
+                >
+                  <mat-tab label="Обзор">
+                    <ng-container *ngTemplateOutlet="content"/>
+                  </mat-tab>
+                  <mat-tab label="Участники" labelClass="app-if-mobile">
+                    <ng-template mat-tab-label>
+                      <span>Участники &nbsp;</span>
+                      <span class="app-chip">{{ event.membersIds.length }}</span>
+                    </ng-template>
+                    <div style="margin-top: 16px">
+                      <ng-container *ngTemplateOutlet="membersTpl"/>
+                    </div>
+                  </mat-tab>
+                  <!--              <mat-tab>-->
+                  <!--                <ng-template mat-tab-label>-->
+                  <!--                  <span>Отзывы &nbsp;</span>-->
+                  <!--                  <span class="app-chip">99+</span>-->
+                  <!--                </ng-template>-->
+                  <!--                <ng-container *ngTemplateOutlet="content"/>-->
+                  <!--                <ng-container *ngTemplateOutlet="content"/>-->
+                  <!--                <ng-container *ngTemplateOutlet="content"/>-->
+                  <!--              </mat-tab>-->
+
+                </mat-tab-group>
+              </div>
+              <br/>
+            </div>
+
+            <ng-template #content>
+              <div class="mat-body-medium">
+                <p>
+                  <span class="app-neutral-color">Тип</span>
+                  <span class="app-event-info-space"></span>
+                  <span> {{ event.type.name }}&nbsp;</span>
+                  <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
+                </p>
+                <p>
+                  <span class="app-neutral-color">Уровень</span>
+                  <span class="app-event-info-space"></span>
+                  <span class="app-schedule-item-skill">{{ event.skill.name }}&nbsp;</span>
+                  <mat-icon class="help app-neutral-color" [matMenuTriggerFor]="menu">info_outline</mat-icon>
+                </p>
+                <p *ngIf="event.team">
+                  <span class="app-neutral-color">Команда</span>
+                  <span class="app-event-info-space"></span>
+                  <span> {{ event.team.name }}</span>
+                </p>
+                <p *ngIf="event.gender === 'female'">
+                  <span class="app-neutral-color">{{ event.gender === 'female' ? 'Женская' : 'Мужская' }} тренировка</span>
+                  <span class="app-event-info-space"></span>
+                  <span>Да</span>
+                </p>
+                @for (extra of event.place.extra; track $index) {
+                  <p>
+                    <span class="app-neutral-color">{{ extra.label }}</span>
+                    <span class="app-event-info-space"></span>
+                    <span>{{ extra.value }}</span>
+                  </p>
+                }
+              </div>
+            </ng-template>
+          </div>
+        </div>
+        <div class="app-event-members app-if-desktop">
+          <div style="margin: 16px 0 8px" class="mat-title-medium">Список участников &nbsp;<span class="app-neutral-color">
+            {{ event.membersIds.length }} из {{ event.limit }}</span>
+          </div>
+          <ng-container *ngTemplateOutlet="membersTpl"/>
+          <ng-template #membersTpl>
+            <div class="app-flex" style="flex-direction: column; gap: 8px;">
+              @for (player of members; track $index) {
+                <div class="app-flex app-align-items-center" [style.gap.px]="16" [class.app-opacity05]="!player.name">
+                  @if (player && player?.avatar) {
+                    <img class="app-event-members-avatar" [src]="player.avatar" alt=""
+                         style="height: 32px; width: 32px; border-radius: 50%; object-fit: cover;"/>
+                  } @else {
+                    <div class="mat-title-medium app-event-members-avatar" [style.background-color]="player.id | stringToColor">
+                      {{ player | username | abbreviation | uppercase }}
+                    </div>
+                  }
+                  <div class="app-ellipsis">
+                    <div class="mat-label-large app-ellipsis">{{ player | username }}</div>
+                    <div class="mat-body-small app-neutral-color">{{ (player.gameRoles | gameRoleName)?.join(', ') ?? 'Универсал' }}</div>
+                  </div>
+                  <div class="app-flex-grow"></div>
+                </div>
+              }
+            </div>
+          </ng-template>
+        </div>
+      </div>
+
+      @if ((event.date | isFuture) || isAdmin) {
+        @let loading = (loading$ | async)?.get(event.id);
+        @let hasPlaces = event.membersIds.length < event.limit;
+        <div class="app-responsive-modal-footer app-align-items-center">
+          <div class="app-if-desktop mat-body-medium app-neutral-color">Доступных занятий по абонементу: <span
+            class="app-bold">114шт</span></div>
+          <div class="app-flex-grow app-if-desktop"></div>
+
+          @if (isAdmin) {
+            <button mat-icon-button [matMenuTriggerFor]="adminMenu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          }
+
+          @if ((event.date | isFuture) && !event.canceled) {
+            @if (event.membersIds | isIn) {
+              <button mat-button (click)="signOut(event)" [disabled]="loading">
+                <div class="app-flex app-align-items-center">
+                  <mat-icon>event_busy</mat-icon>
+                  <span>&nbsp; {{ loading ? 'Загрузка...' : 'Отменить запись' }}</span>
+                </div>
+              </button>
+            } @else {
+              <button mat-button (click)="signIn(event)" [disabled]="!hasPlaces || loading">
+                <div class="app-flex app-align-items-center">
+                  <mat-icon>event</mat-icon>
+                  <span>&nbsp;{{ !hasPlaces ? 'Мест нет' : loading ? 'Загрузка...' : 'Записаться' }}</span>
+                </div>
+              </button>
+            }
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <!--@TODO: доделать-->
+  <mat-menu #menu="matMenu">
+    <div style="padding: 8px 16px">
+      <div><span class="mat-label-medium">Тренировки бывают 4 типов:</span></div>
+      <ul class="mat-body-small" style="margin-bottom: 0">
+        <li><b>Групповая</b> - общая тренировка, направленная на совершенствование техники всех элементов игры как в групповом
+          взаимодействии,
+          так и в индивидуальном.
+        </li>
+        <li><b>Командная</b> - тренировка, направленная на улучшение командного взаимодействия, отработки игры в амплуа и умении
+          читать
+          игру
+          соперника.
+        </li>
+        <li><b>Интенсив</b> - тренировка, направленная на постановку техники верхней передачи у новичков и
+          исправлению/усовершенствованию
+          техники у продвинутых любителей.
+        </li>
+        <li><b>Игровая</b> - 2 часа игры без тренера</li>
+      </ul>
+    </div>
+  </mat-menu>
+
+  <mat-menu #adminMenu="matMenu">
+    @if (event.team) {
+      <button mat-menu-item>
+        <div class="app-flex app-align-items-center">
+          <mat-icon>workspaces</mat-icon>
+          <span>&nbsp;Открыть запись для всех</span>
+        </div>
+      </button>
+    }
+
+    @if (!event.isPopular) {
+      <button mat-menu-item (click)="addBolt(event)">
+        <div class="app-flex app-align-items-center">
+          <mat-icon>bolt</mat-icon>
+          <span>&nbsp;Поставить молнию</span>
+        </div>
+      </button>
+    } @else {
+      <button mat-menu-item (click)="removeBolt(event)">
+        <div class="app-flex app-align-items-center">
+          <mat-icon>bolt</mat-icon>
+          <span>&nbsp;Убрать молнию</span>
+        </div>
+      </button>
+
+    }
+    @if (event.coach) {
+      <button mat-menu-item (click)="coachSubstitution(event)">
+        <div class="app-flex app-align-items-center">
+          <mat-icon>cached</mat-icon>
+          <span>&nbsp;Сменить тренера</span>
+        </div>
+      </button>
+    }
+    @if (event.canceled) {
+      <button mat-menu-item (click)="restoreEvent(event)">
+        <mat-icon>settings_backup_restore</mat-icon>
+        <span>&nbsp;Восстановить</span>
+      </button>
+    } @else {
+      <button mat-menu-item (click)="cancelEvent(event)">
+        <mat-icon>event_busy</mat-icon>
+        <span>&nbsp;Отменить</span>
+      </button>
+    }
+  </mat-menu>
+}
+

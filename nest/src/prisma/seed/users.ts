@@ -1,51 +1,58 @@
 import { User } from '../../user/model/user';
-import { eventLevels } from './event-levels';
+import { eventSkills } from './event-skills';
 import { mockUser, rndEl } from '../seed.utils';
 
 export const users: User[] = [
   mockUser({
     id: 'b887947c-6493-498d-a12e-cbb009834804',
     name: 'Фетисова Анастасия',
+    avatar: '/coach/photo_2024-09-18_15-31-52.jpg',
     roles: ['coach'],
     description: 'Коротенький веселый текст о тренере',
   }),
   mockUser({
     id: 'da66ed48-57c8-47ba-9005-87fbd40d8f9e',
     name: 'Черемисина Оксана',
+    avatar: '/coach/photo_2024-09-20_13-09-16.jpg',
     roles: ['coach'],
     description: 'Не даст на тренировке твоему сердцу остынуть',
   }),
   mockUser({
     id: '55f26a18-0944-4299-b6f5-a2a1b257a6b0',
     name: 'Котов Андрей',
+    avatar: '/coach/photo_2023-10-01_22-12-15.jpg',
     roles: ['coach'],
     description: 'Действующий доигровщик в суперлиге (МГТУ).',
   }),
   mockUser({
     id: 'ec40421b-8966-411e-8cbb-ff66358aab8b',
     name: 'Гнатюк Андрей',
+    avatar: '/coach/gnatyuk_andrey_2020-10-20.jpg',
     roles: ['coach'],
     description: 'Выкрутит твою технику на максимум',
   }),
   mockUser({
     id: 'c4c03033-ae93-4bac-9f8b-6b837baf6276',
     name: 'Михайлов Антон',
+    avatar: '/coach/anton_trener_1.webp',
     roles: ['coach'],
     description: 'Убивает ноги в хлам',
   }),
   mockUser({
     id: '8b2ca0fa-7b6b-4b4e-814b-83ee65f92be9',
     name: 'Зленко Дарья',
+    avatar: '/coach/photo_2024-10-20_07-43-34.jpg',
     roles: ['coach'],
     description: 'Коротенький веселый текст о тренере',
   }),
   mockUser({
     id: '18958afd-1207-4017-a226-b71648d45c83',
     name: 'Бубнов Матвей',
+    avatar: '/coach/21.MATVEJ-BUBNOV.jpg',
     roles: ['coach'],
     description: 'Коротенький веселый текст о тренере',
   }),
-  ...[...Array(10000)].map(() => mockUser({ gameRoles: [rndEl(['setter', 'hitter', 'blocker', 'libero', 'diagonal'])] })),
+  ...[...Array(20)].map(() => mockUser({ gameRoles: [rndEl(['setter', 'hitter', 'blocker', 'libero', 'diagonal'])] })),
   mockUser({ name: 'Воскобойник Антон', gameRoles: ['hitter'] }),
   mockUser({ name: 'Щедрин Анатолий', gameRoles: ['hitter'] }),
   mockUser({ name: 'Мигачев Николай', gameRoles: ['hitter', 'diagonal'] }),
@@ -135,17 +142,19 @@ export const users: User[] = [
     id: '41e58e98-b55c-4a36-838b-5b49d1b4599c',
     phone: '9091517667',
     name: 'Байдин Артём',
+    nickname: 'Angular',
     birthDate: new Date('1991-08-17'),
     gameRoles: ['libero'],
     experience: 4,
     height: 178,
-    skill: eventLevels[2],
+    incognito: true,
+    skill: eventSkills[2],
   }),
   mockUser({
     id: '33b1049b-664e-4715-aca8-21c659599b55',
     phone: '9258873772',
     name: 'Торопов Даниил',
-    roles: ['admin'],
+    roles: ['admin', 'user'],
   }),
   mockUser({
     id: '62af1ccf-3bd9-4a19-836f-560fe068f8dc',

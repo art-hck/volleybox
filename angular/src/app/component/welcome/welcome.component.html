@@ -56,43 +56,40 @@
           <span>Расскажи немного о себе</span>
         </p>
         <p class="mat-body-medium">
-          В наших залах действует пропускная система, по этому нам необходимо знать как тебя зовут. Можно заполнить позднее в личном кабинете, или при
-          записи на тренировку.
+          В наших залах действует пропускная система, по этому нам необходимо знать как тебя зовут. Можно заполнить позднее в личном кабинете.
         </p>
         <form #formEl [formGroup]="form">
-          <div class="app-flex">
+          <div class="app-flex app-column-if-mobile" style="gap: 0 20px">
             <mat-form-field appearance="outline" class="app-flex-grow">
               <mat-label>ФИО</mat-label>
               <input matInput formControlName="name"/>
               <mat-error>Обязательное поле</mat-error>
             </mat-form-field>
           </div>
-          <div class="app-flex" style="gap: 20px">
-            <mat-form-field appearance="outline" class="app-flex-grow">
+          <div class="app-flex app-column-if-mobile" style="gap: 0 20px">
+            <mat-form-field appearance="outline" style="flex: 1">
               <mat-label>Дата рождения</mat-label>
               <input matInput [matDatepicker]="picker" formControlName="birthDate">
               <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker #picker startView="multi-year" [startAt]="startAt"></mat-datepicker>
             </mat-form-field>
-            <mat-form-field appearance="outline">
-              <mat-label>Опыт, лет</mat-label>
-              <input matInput formControlName="experience"/>
+            <mat-form-field appearance="outline" style="flex: 1">
+              <mat-label>Амплуа</mat-label>
+              <mat-select multiple formControlName="gameRoles">
+                @for (gameRole of gameRoles | keyvalue: noSort; track $index) {
+                  <mat-option [value]="gameRole.key">{{ gameRole.value }}</mat-option>
+                }
+              </mat-select>
             </mat-form-field>
           </div>
           <div class="app-flex" style="gap: 20px">
-            <mat-form-field appearance="outline" class="app-flex-grow">
-              <mat-label>Амплуа</mat-label>
-              <mat-select multiple formControlName="gameRoles">
-                <mat-option>Связка</mat-option>
-                <mat-option>Доигровщик</mat-option>
-                <mat-option>Центральный блокирующий</mat-option>
-                <mat-option>Диагональный</mat-option>
-                <mat-option>Либеро</mat-option>
-              </mat-select>
+            <mat-form-field appearance="outline" style="flex: 1">
+              <mat-label>Опыт, лет</mat-label>
+              <input matInput appInputNumber inputmode="numeric" formControlName="experience"/>
             </mat-form-field>
-            <mat-form-field appearance="outline">
+            <mat-form-field appearance="outline" style="flex: 1">
               <mat-label>Рост, см</mat-label>
-              <input matInput formControlName="height"/>
+              <input matInput appInputNumber inputmode="numeric" formControlName="height"/>
             </mat-form-field>
           </div>
         </form>

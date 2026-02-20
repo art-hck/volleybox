@@ -1,0 +1,75 @@
+mat-form-field {
+  width: 100%;
+}
+
+mat-stepper {
+  min-height: 420px;
+  @media screen and (max-width: 600px) {
+    min-height: calc(100% - 57px);
+  }
+}
+
+:host ::ng-deep {
+  .tomorrow .mat-calendar-body-cell-content {
+    background: var(--sys-primary-container);
+    font-weight: 500;
+  }
+
+
+  mat-calendar.summary {
+    .mat-calendar-header {
+      //padding-top: 0;
+    }
+
+    .mat-calendar-body-label {
+      visibility: hidden
+    }
+
+    .mat-calendar-table-header {
+      display: none;
+    }
+
+    .mat-calendar-controls {
+      margin: 0;
+    }
+
+    .mat-calendar-body-today:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
+      border: none;
+      font-weight: bold;
+    }
+
+    mat-month-view .mat-calendar-body-cell {
+      pointer-events: none;
+    }
+  }
+
+  .mat-mdc-form-field-infix {
+    width: auto;
+    min-width: 90px;
+  }
+
+  .mat-mdc-form-field-infix:has(input) {
+    min-width: auto;
+  }
+
+  .mat-horizontal-content-container {
+    padding: 0;
+  }
+
+  .mat-step-header {
+    pointer-events: none;
+  }
+
+  .mat-horizontal-stepper-header:first-of-type {
+    padding-left: 0;
+  }
+
+  .mat-horizontal-stepper-header:last-of-type {
+    padding-right: 0;
+  }
+
+  .mat-horizontal-stepper-header-container .mat-horizontal-stepper-header {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}

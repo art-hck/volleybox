@@ -1,0 +1,34 @@
+<form [formGroup]="form">
+  @for (filter of filterService.filters$ | async; track $index) {
+    <mat-expansion-panel [expanded]="filter.expanded" class="mat-elevation-z0">
+      <mat-expansion-panel-header>{{ filter.title }}</mat-expansion-panel-header>
+      <app-checkbox-group-control [formControlName]="filter.name">
+        @for (item of filter.data; track $index) {
+          <div>
+            <mat-checkbox [value]="item.value.toString()">{{ item.label }}</mat-checkbox>
+          </div>
+        }
+      </app-checkbox-group-control>
+    </mat-expansion-panel>
+  }
+  <div class="app-flex app-if-tablet app-filter-footer">
+    @let preFilteredSchedule = preFilteredSchedule$ | async;
+    @if (preFilteredSchedule?.length === 0) {
+      <ng-container *ngTemplateOutlet="submitBtn; context: {disabled: true}"></ng-container>
+    } @else {
+      <ng-container *ngTemplateOutlet="submitBtn"></ng-container>
+    }
+    <ng-template #submitBtn let-disabled="disabled">
+      <button mat-flat-button class="app-flex-grow" [disabled]="disabled" (click)="submit()">
+        Показать
+        <span *ngIf="form.dirty" style="opacity: .5"> {{ preFilteredSchedule?.length }}</span>
+      </button>
+    </ng-template>
+
+    @if (filterFormParamsLength$ | async) {
+      <button mat-icon-button (click)="reset()">
+        <mat-icon>restart_alt</mat-icon>
+      </button>
+    }
+  </div>
+</form>

@@ -3,7 +3,7 @@ import { isTomorrow } from 'date-fns';
 
 @Pipe({
   name: 'isTomorrow',
-  standalone: true
+  standalone: true,
 })
 export class IsTomorrowPipe implements PipeTransform {
   transform(value?: string | Date): boolean {

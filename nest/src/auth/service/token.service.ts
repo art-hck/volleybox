@@ -14,8 +14,7 @@ export class TokenService {
 
   constructor(private configService: ConfigService) {}
 
-  sign(user: TokenPayload['user']) {
-    const { id, roles } = user;
+  sign({ id, roles }: TokenPayload['user']) {
     const token = jwt.sign({ user: { id, roles } }, this.JWT_SECRET, { expiresIn: this.JWT_EXP });
     const refresh_token = jwt.sign({ user: { id, roles } }, this.JWRT_SECRET, { expiresIn: this.JWRT_EXP });
     return { token, refresh_token };

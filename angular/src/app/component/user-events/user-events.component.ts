@@ -8,7 +8,6 @@ import { RouterModule } from '@angular/router';
 import { OutletsService } from '../../common/service/outlets.service';
 import { MatModule } from '../../common/module/mat.module';
 import { UserService } from '../../common/service/user.service';
-import { map } from 'rxjs';
 
 @Component({
   selector: 'app-user-events',
@@ -21,7 +20,7 @@ import { map } from 'rxjs';
 export default class UserEventsComponent {
   readonly #outletsService = inject(OutletsService);
   readonly #userService = inject(UserService);
-  readonly userEvents$ = this.#userService.userInfo$.pipe(map(i => i.events));
+  readonly userEvents$ = this.#userService.userEvents$;
   readonly sidebar = this.#outletsService.getSidenav('right');
 
 }

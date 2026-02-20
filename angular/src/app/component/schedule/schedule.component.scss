@@ -30,6 +30,7 @@ mat-toolbar {
   top: 0;
   left: 0;
   z-index: 3;
+  gap: 8px;
 }
 
 .app-schedule {
@@ -41,7 +42,7 @@ mat-toolbar {
     display: flex;
     flex-direction: column;
     scroll-margin-top: var(--app-toolbar-height);
-    min-width: var(--app-col-min-width);
+    min-width: min(var(--app-col-min-width), 1dvh);
     padding: 0 var(--app-col-gap) var(--app-col-gap);
     gap: var(--app-card-gap);
     background: var(--sys-surface-container);
@@ -57,6 +58,7 @@ mat-toolbar {
       font-weight: 500;
       padding: calc(var(--app-col-gap) - 5px) 0 0;
       color: var(--sys-neutral);
+      border: 0 var(--sys-surface-dim) solid;
 
       &-week {
         font-size: 24px;
@@ -80,7 +82,7 @@ mat-toolbar {
       @media screen and (min-width: 961px) {
         margin: 0 calc(-1 * var(--app-col-gap));
         padding: calc(var(--app-col-gap) - 10px) var(--app-col-gap) 0;
-        border-top: 5px var(--sys-surface-dim) solid;
+        border-top-width: 5px;
       }
 
       span:last-of-type:after {
@@ -115,6 +117,7 @@ mat-toolbar {
         opacity: .15;
         //opacity: var(--mat-text-button-hover-state-layer-opacity);
       }
+
       &.filled:hover::ng-deep .mat-mdc-button-persistent-ripple::before {
         opacity: .2;
       }
@@ -192,7 +195,6 @@ mat-toolbar {
 }
 
 
-
 .app-mobile-paginator {
   background: var(--sys-surface-container);
   height: 64px;
@@ -207,21 +209,19 @@ mat-toolbar {
   }
 }
 
-
-
 .app-mobile-paginator button ::ng-deep .mat-mdc-button-persistent-ripple::before {
   opacity: var(--mat-text-button-hover-state-layer-opacity);
 }
 
-
 // Experimental buffs
 mat-card:not(.app-experimental) {
   .app-experimental-shrink-transition {
-    &,&-icon {
+    &, &-icon {
       display: none;
     }
   }
 }
+
 .app-experimental {
   & &-item {
     & > span, & > div {
@@ -233,7 +233,7 @@ mat-card:not(.app-experimental) {
     flex-grow: 1;
     flex-shrink: 1;
     transition: flex-shrink 300ms;
-    display: block!important;
+    display: block !important;
 
     &-icon {
       display: flex !important;
@@ -251,11 +251,23 @@ mat-card:not(.app-experimental) {
 
     &-icon mat-icon {
       --app-icon-size: 17px;
-      margin-right: 0!important;
+      margin-right: 0 !important;
     }
   }
 
   &:hover &-shrink-transition {
     flex-shrink: 0;
   }
+}
+
+.create-event-mobile-button {
+  background: var(--sys-primary);
+  color: var(--sys-on-primary);
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  --app-icon-size: 24px;
+  --mdc-icon-button-icon-size: var(--app-icon-size);
+  --mdc-icon-button-state-layer-size: 56px;
+  box-shadow: 0 3px 5px -1px #0003, 0 6px 10px #00000024, 0 1px 18px #0000001f;
 }

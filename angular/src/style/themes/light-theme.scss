@@ -69,6 +69,7 @@
   --app-scrollbar-color-active: var(--sys-outline);
   --app-scrollbar-background: var(--sys-surface);
   --app-schedule-card-shadow: #e0e2e8;
+  --app-toolbar-primary-background-color: var(--sys-primary);
   --app-color-nick-1: #{map.get(mat.$green-palette, secondary, 60)};
   --app-color-nick-2: #{map.get(mat.$blue-palette, secondary, 60)};
   --app-color-nick-3: #{map.get(mat.$yellow-palette, secondary, 60)};
@@ -76,10 +77,9 @@
   --app-color-nick-5: #{map.get(mat.$magenta-palette, secondary, 60)};
   --app-color-nick-6: #{map.get(mat.$orange-palette, secondary, 60)};
   --app-color-nick-7: #{map.get(mat.$chartreuse-palette, secondary, 60)};
-  --app-color-nick-8: #{map.get(mat.$chartreuse-palette, secondary, 60)};
-  --app-color-nick-9: #{map.get(mat.$spring-green-palette, secondary, 60)};
-  --app-color-nick-10: #{map.get(mat.$azure-palette, secondary, 60)};
-  --app-color-nick-11: #{map.get(mat.$violet-palette, secondary, 60)};
-  --app-color-nick-12: #{map.get(mat.$rose-palette, secondary, 60)};
+  --app-color-nick-8: #{map.get(mat.$spring-green-palette, secondary, 60)};
+  --app-color-nick-9: #{map.get(mat.$azure-palette, secondary, 60)};
+  --app-color-nick-10: #{map.get(mat.$violet-palette, secondary, 60)};
+  --app-color-nick-11: #{map.get(mat.$rose-palette, secondary, 60)};
 }
 

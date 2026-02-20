@@ -1,4 +1,4 @@
-@let step = step$ | async ;
+@let step = step$ | async;
 <ng-template appOpenMatDialogFromTemplate width="320px" (close)="cancel()">
   <mat-toolbar>
     <button mat-icon-button [class.app-responsive-modal-back]="step !== 'code'" (click)="step === 'code' ? step$.next('phone') : cancel()">
@@ -20,7 +20,7 @@
     <form [formGroup]="form" (ngSubmit)="sendCode()" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
       @if (step === 'phone') {
         <br/>
-        <div class="mat-body-medium">Пройдите авторизацию для записи на тренировки</div>
+        <div class="mat-body-medium">Пройдите авторизацию для записи на занятия</div>
         <br/>
         <!-- phone -->
         <div class="app-flex">
@@ -29,9 +29,9 @@
             <app-phone-control #phoneInput formControlName="phone"></app-phone-control>
             <mat-icon matSuffix>phone</mat-icon>
             <mat-hint>На указанный номер мы отправим СМС с кодом</mat-hint>
-            @for (error of (form.controls.phone.errors | objectKeys); track $index) {
+            @for (error of (form.controls.phone.errors ?? {} | keyvalue); track $index) {
               <mat-error>
-                <ng-container *ngTemplateOutlet="errors; context: {error: error, defaultText: 'Неверный номер телефона'} "/>
+                <ng-container *ngTemplateOutlet="errors; context: {error: error.key, defaultText: 'Неверный номер телефона'} "/>
               </mat-error>
             }
           </mat-form-field>
@@ -53,16 +53,16 @@
         <!-- code -->
         <app-code-control formControlName="code"></app-code-control>
         <div [style.height.px]="20">
-          @for (error of (form.controls.code.errors | objectKeys); track $index) {
+          @for (error of (form.controls.code.errors ?? {} | keyvalue); track $index) {
             <mat-error class="mat-body-small">
-              <ng-container *ngTemplateOutlet="errors; context: {error} "/>
+              <ng-container *ngTemplateOutlet="errors; context: {error: error.key} "/>
             </mat-error>
           }
         </div>
         <br/>
 
         <div class="app-responsive-modal-footer app-flex app-justify-content-center">
-          @let timer = timer$ | async ;
+          @let timer = timer$ | async;
           @if (timer) {
             @if (timer === '00:00') {
               <button style="--mdc-filled-button-container-shape: 6px" class="app-flex-grow" mat-flat-button>

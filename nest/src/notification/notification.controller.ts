@@ -1,18 +1,19 @@
-import { Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
-import * as webpush from 'web-push';
-
-import * as vapid from './json/vapid.json';
-import { android, chrome } from './json/chrome.cred.json';
+import { Body, Controller, Get, Param, Post, Put, Req, UseGuards } from '@nestjs/common';
+import { PushSubscription } from 'web-push';
 import { NotificationService } from './notification.service';
 import { Token } from '../auth/decorator/token-mapping.decorator';
 import { AuthGuard } from '../auth/guard/auth.guard';
 import { TokenPayload } from '../auth/model/token-payload';
+import { NotificationWebpush } from './notification.webpush';
+import { Notification } from './model/notification';
+import { User } from '../user/model/user';
 
 @Controller('api/notification')
 export class NotificationController {
-  constructor(private readonly notificationService: NotificationService) {
-    webpush.setVapidDetails('mailto:foo@bar.ru', vapid.publicKey, vapid.privateKey);
-  }
+  constructor(
+    private readonly notificationService: NotificationService,
+    private readonly notificationWebpush: NotificationWebpush,
+  ) {}
 
   @Get() notifications(@Token() token?: TokenPayload) {
     return token ? this.notificationService.getByUserId(token.user.id) : [];
@@ -20,45 +21,18 @@ export class NotificationController {
 
   @UseGuards(AuthGuard)
   @Post(':id/read')
-  async read(@Param('id') id: string, @Token() { user }: TokenPayload) {
+  async read(@Param('id') id: Notification['id'], @Token() { user }: TokenPayload) {
     await this.notificationService.markAsRead(user.id, id);
   }
 
-  @Get('send/chrome')
-  sendChrome() {
-    return webpush.sendNotification(chrome, this.getNotification());
+  @UseGuards(AuthGuard)
+  @Put('webPushLink')
+  async webPushLink(@Body() subscription: PushSubscription, @Token() { user }: TokenPayload, @Req() req: Request): Promise<void> {
+    return this.notificationWebpush.linkWebPush(subscription, user.id, req.headers['user-agent']);
   }
 
-  @Get('send/android')
-  sendAndroid() {
-    return webpush.sendNotification(android, this.getNotification());
-  }
-
-  private getNotification(): string {
-    const notification: Partial<Notification> & {
-      image: string;
-      timestamp: number;
-      actions: Record<string, string>[];
-    } = {
-      title: 'Замена тренера!',
-      body: 'В связи с проведением игры у команды OxyGen тренировку на которую вы записаны проведёт Андрей Котов',
-      icon: '/freepik__make-a-logo-volleyball-deepblueyellow-ball-in-the-__6694.jpeg',
-      badge: '/mat-icons/badge.svg',
-      image: '/karusel_rimskaia.webp',
-      requireInteraction: true,
-      timestamp: +new Date() - 1000 * 60 * 4,
-      // tag: "Notify",
-      actions: [
-        // {action: "foo", title: "Profile"},
-      ],
-      data: {
-        onActionClick: {
-          default: { operation: 'openWindow', url: '/schedule/5611482a2b986' },
-          // foo: {"operation": "navigateLastFocusedOrOpen", "url": "/(modal:profile)"},
-        },
-      },
-    };
-
-    return JSON.stringify({ notification });
+  @Get('send/:id')
+  testNotificationToUser(@Param('id') userId: User['id']) {
+    return this.notificationService.pushTest(userId);
   }
 }

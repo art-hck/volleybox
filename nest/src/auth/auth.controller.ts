@@ -1,8 +1,9 @@
-import { Body, Controller, Get, Post, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Post, UsePipes, ValidationPipe } from '@nestjs/common';
 import { RenewBody, SendCodeBody, SignInBody } from './model/http-requests';
 import { TokenService } from './service/token.service';
 import { CodeService } from './service/code.service';
 import { UserService } from '../user/user.service';
+import { Me } from '../user/model/user';
 
 @Controller('api/auth')
 export class AuthController {
@@ -22,18 +23,11 @@ export class AuthController {
   @UsePipes(new ValidationPipe({ transform: true, transformOptions: { enableImplicitConversion: true } }))
   async signIn(@Body() { code, phone }: SignInBody) {
     await this.codeService.verify(phone, code);
-    const user = (await this.userService.findByPhone(phone)) ?? (await this.userService.create(phone));
-
-    return this.tokenService.sign(user);
+    return this.tokenService.sign(await this.userService.findByPhone(phone, Me).catch(() => this.userService.create(phone)));
   }
 
   @Post('renew')
   async renew(@Body() body: RenewBody) {
     return this.tokenService.renew(body.refresh_token);
-  }
-
-  @Get('codes')
-  async codes() {
-    return this.codeService.codes;
   }
 }

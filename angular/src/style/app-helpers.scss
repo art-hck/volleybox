@@ -98,6 +98,10 @@
     display: flex;
   }
 
+  .app-column-if-mobile {
+    flex-direction: column;
+  }
+
   .app-if-desktop {
     display: none !important;
   }

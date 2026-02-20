@@ -1,0 +1,89 @@
+@let userSubscriptions = userSubscriptions$ | async;
+@let onlyActive = onlyActive$ | async;
+<mat-toolbar style="--mat-toolbar-container-background-color: var(--sys-surface-container);">
+  <div class="mat-title-large">Мои абонементы</div>
+  <div class="app-flex-grow"></div>
+  <button mat-icon-button (click)="sidebar.close()">
+    <mat-icon>arrow_forward</mat-icon>
+  </button>
+</mat-toolbar>
+<mat-list>
+  @for (userSubscription of userSubscriptions; track $index) {
+    @let frozen = isFrozen(userSubscription);
+    @let completed = !isActive(userSubscription) && !frozen;
+    <mat-list-item>
+      <div matListItemIcon>
+        <mat-icon [class.app-outline-variant-color]="completed">{{ userSubscription.subscription.icon }}</mat-icon>
+      </div>
+
+      <div matListItemTitle>
+        <span [class.app-outline-variant-color]="completed">{{ userSubscription.subscription.title }}</span>
+        <br/>
+        <span class="mat-body-small" [class.app-neutral-color]="!completed" [class.app-outline-variant-color]="completed">
+          До {{ userSubscription.expired | date }}
+        </span>
+      </div>
+
+      <div matListItemMeta [style.margin-right.px]="12">
+        <div class="app-flex app-align-items-center" style="gap: 8px">
+          @if (frozen) {
+            <div [matTooltipShowDelay]="300" matTooltip="Заморожен до {{userSubscription.frozenEnd | date}}">
+              <button mat-icon-button disabled>
+                <mat-icon>lock_clock</mat-icon>
+              </button>
+            </div>
+          }
+
+          <div class="app-text-center">
+            <span class="mat-label-large">
+              {{ userSubscription.subscription.amount - userSubscription.eventIds.length }} из {{ userSubscription.subscription.amount }}
+            </span>
+            <br/>
+            <span class="app-neutral-color" style="font-weight: normal">занятий</span>
+          </div>
+
+          <button mat-icon-button [matMenuTriggerFor]="moreMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #moreMenu="matMenu">
+            <button mat-menu-item (click)="freeze(userSubscription)" [disabled]="completed || frozen">
+              <mat-icon>lock_clock</mat-icon>
+              <span>&nbsp;Заморозить на 7 дней</span>
+            </button>
+          </mat-menu>
+        </div>
+      </div>
+    </mat-list-item>
+  }
+</mat-list>
+@if (onlyActive) {
+  <div class="app-flex app-justify-content-center">
+    <button mat-button (click)="onlyActive$.next(false)">
+      <div class="app-flex app-align-items-center" [style.gap.px]="8">
+        <mat-icon>history</mat-icon>
+        <span>Показать старые</span>
+      </div>
+    </button>
+  </div>
+}
+
+<ng-template #freezeConfirm let-userSubscription>
+  <mat-card>
+    <mat-card-content>
+      <div class="mat-title-medium">Заморозка абонемента</div>
+      <div class="mat-body-medium">
+        <p style="margin: 8px 0">Вы собираетесь заморозить абонемент на одну неделю, до <span
+          class="app-bold">{{ today | addToDate: { weeks: 1 } | date: 'longDate' }}</span></p>
+        <p style="margin: 8px 0">
+          Срок действия абонемента будет продлён до
+          <span class="app-bold">{{ userSubscription.expired | addToDate: { weeks: 1 } | date: 'longDate' }}</span>
+        </p>
+        <p style="margin: 8px 0">В течение срока заморозки вы не сможете пользоваться абонементом.</p>
+      </div>
+    </mat-card-content>
+    <mat-card-actions class="app-justify-content-flex-end" [style.gap.px]="8">
+      <button mat-button [mat-dialog-close]="false">Отмена</button>
+      <button mat-button [mat-dialog-close]="true">Заморозить</button>
+    </mat-card-actions>
+  </mat-card>
+</ng-template>

@@ -20,7 +20,7 @@ export default class UserComponent {
   readonly router = inject(Router);
   readonly #userService = inject(UserService);
   readonly user$ = this.#userService.user$;
-  readonly userInfo$ = this.#userService.userInfo$;
+  readonly userSubscriptions$ = this.#userService.userSubscriptions$;
   readonly themeService = inject(ThemeService);
 
   close() {

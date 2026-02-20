@@ -1,66 +1,68 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  inject,
-  PLATFORM_ID,
-  signal,
-  TemplateRef,
-  viewChild,
-  viewChildren
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, PLATFORM_ID, signal, viewChildren } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from "@angular/common";
 import { MatSidenavContent } from "@angular/material/sidenav";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { ThemeService } from '../../common/service/theme.service';
 import {
+  BehaviorSubject,
   catchError,
   combineLatest,
   debounceTime,
   filter,
+  finalize,
   map,
   merge,
   Observable,
   of,
+  retry,
   scan,
   shareReplay,
   skip,
   Subject,
   switchMap,
   tap,
+  throwError,
+  throwIfEmpty,
   withLatestFrom
 } from 'rxjs';
 import { ScrollIntoViewDirective } from '../../common/directive/scroll-into-view.directive';
-import { add, endOfWeek, startOfWeek } from "date-fns";
+import { add, endOfWeek, isFuture, startOfWeek, sub } from "date-fns";
 import { ScheduleService } from './schedule.service';
 import { TZDate } from "@date-fns/tz";
 import { ReactiveFormsModule } from '@angular/forms';
-import { ScheduleFilterComponent } from './schedule-filter/schedule-filter.component';
-import { ScheduleFilterService } from './schedule-filter/schedule-filter.service';
+import { ScheduleFilterComponent } from './filter/schedule-filter.component';
+import { ScheduleFilterService } from './filter/schedule-filter.service';
 import { filterSchedule } from './operator/filter-schedule.operator';
 import { distinctUntilChangedFilters } from './operator/distinct-until-changed-filters.operator';
 import { mapScheduleToWeeks } from './operator/map-schedule-to-weeks.operator';
-import { Event } from '@nest/src/schedule/model/event';
 import { MatDialog } from '@angular/material/dialog';
 import { HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ScheduleFilterParams } from './schedule-filter/schedule-filter-params';
-import { ScheduleRequest } from '@nest/src/schedule/model/schedule-request';
+import { ScheduleFilterParams } from './filter/schedule-filter-params';
+import { ScheduleRequest } from '@nest/src/schedule/request/schedule.request';
 import { IsTodayPipe } from '../../common/pipe/is-today.pipe';
 import { IsThisWeekPipe } from '../../common/pipe/is-this-week.pipe';
 import { AddToDatePipe } from '../../common/pipe/add-to-date.pipe';
 import { IsFuturePipe } from '../../common/pipe/is-future.pipe';
 import { MatModule } from '../../common/module/mat.module';
-import { ScheduleEventCreateComponent } from './schedule-event-create/schedule-event-create.component';
+import { ScheduleEventCreateComponent } from './event-create/schedule-event-create.component';
 import { TIMEOUT_ERROR } from '../../common/token/timeout-error.token';
 import { TIMEOUT_RETRY } from '../../common/token/timeout-retry.token';
 import { UserService } from '../../common/service/user.service';
+import { EventModalForbiddenComponent } from './event-modal-forbidden/event-modal-forbidden.component';
+import { EventModalSuccessComponent } from './event-modal-success/event-modal-success.component';
+import { IsInPipe } from '../../common/pipe/is-in.pipe';
+import { EventModalSignOutComponent } from './event-modal-sign-out/event-modal-sign-out.component';
+import { SwipeDirective } from '../../common/directive/swipe.directive';
+import EventBuyComponent from './event-buy/event-buy.component';
+import { HasRolesPipe } from '../../common/pipe/has-roles.pipe';
+import { Event } from '../../common/model/event';
+import { AuthService } from '../../common/service/auth.service';
 
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [CommonModule, RouterModule, MatModule, ScrollIntoViewDirective, ReactiveFormsModule, ScheduleFilterComponent, IsTodayPipe, IsThisWeekPipe, AddToDatePipe, IsFuturePipe],
+  imports: [CommonModule, RouterModule, MatModule, ScrollIntoViewDirective, ReactiveFormsModule, ScheduleFilterComponent, IsTodayPipe, IsThisWeekPipe, AddToDatePipe, IsFuturePipe, IsInPipe, SwipeDirective, HasRolesPipe],
   templateUrl: './schedule.component.html',
   styleUrl: './schedule.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -71,6 +73,7 @@ export default class ScheduleComponent {
   readonly #router = inject(Router);
   readonly #dialog = inject(MatDialog);
   readonly #destroyRef = inject(DestroyRef);
+  readonly #authService = inject(AuthService);
   readonly #userService = inject(UserService);
   readonly #filterService = inject(ScheduleFilterService);
   readonly #scheduleService = inject(ScheduleService);
@@ -78,21 +81,17 @@ export default class ScheduleComponent {
   readonly #now = new TZDate().withTimeZone('Europe/Moscow');
   readonly #dateFromDefault = this.#dateFormat(startOfWeek(this.#now));
   readonly #dateToDefault = this.#dateFormat(endOfWeek(this.#now));
-  readonly #loading$ = new Subject<{ id: string; isLoading: boolean }>();
+  readonly #loading$ = new Subject<{ id: string; state: boolean }>();
 
   readonly scheduleColTpl = viewChildren<ElementRef<HTMLElement>>('scheduleColTpl');
-  readonly signedSuccessModalTpl = viewChild.required<TemplateRef<void>>('signedSuccessModal');
-  readonly signedForbiddenModal = viewChild.required<TemplateRef<{ data: { event: Event } }>>('signedForbiddenModal');
   readonly themeService = inject(ThemeService);
   readonly timeoutError$ = inject(TIMEOUT_ERROR);
   readonly timeoutRetry$ = inject(TIMEOUT_RETRY);
-  readonly loading$ = this.#loading$.pipe(debounceTime(100), scan((map: Map<string, boolean>, {
-    id,
-    isLoading
-  }) => map.set(id, isLoading), new Map()));
+  readonly loading$ = this.#loading$.pipe(debounceTime(100), scan((map: Map<string, boolean>, { id, state }) => map.set(id, state), new Map()));
   readonly isInitialAutoScroll = signal(true);
   readonly ratePlural = { one: 'оценка', few: 'оценки', other: 'оценок' };
   readonly user$ = this.#userService.user$;
+  readonly scheduleRefresh$ = new BehaviorSubject<void>(undefined);
 
   // Frontend filters
   readonly filterParams$ = this.#route.queryParams.pipe(
@@ -114,7 +113,7 @@ export default class ScheduleComponent {
   );
 
   // Unfiltered schedule (clean data from backend)
-  readonly schedule$ = combineLatest([this.dateParams$, this.#userService.user$])
+  readonly schedule$ = combineLatest([this.dateParams$, this.#authService.isSignedIn$, this.scheduleRefresh$])
     .pipe(switchMap(([params]) => this.#scheduleService.getSchedule(params)), shareReplay(1));
 
   // Main stream (filtered and grouped)
@@ -153,42 +152,73 @@ export default class ScheduleComponent {
     }
   }
 
-  signIn(event: Event) {
-    this.#loading$.next({ id: event.id, isLoading: true });
-    this.#scheduleService.signIn(event.id).pipe(
-      withLatestFrom(this.#userService.user$.pipe(filter(Boolean))),
-      map(([, user]) => {
-        event.membersIds.push(user.id);
-        this.#dialog.open(this.signedSuccessModalTpl(), { width: '328px', autoFocus: false });
+  signIn({ id, type }: Event) {
+    this.#loading$.next({ id, state: true });
+    const result$ = this.#scheduleService.signIn(id).pipe(
+      withLatestFrom(this.schedule$, this.#userService.user$.pipe(filter(Boolean))),
+      map(([, events, user]) => {
+        const event = events.find(event => event.id === id) ?? null;
+        if (event) event.membersIds = [...event.membersIds, user.id];
+        this.#dialog.open(EventModalSuccessComponent, { width: '328px' });
+        return event;
       }),
-      catchError((e: HttpErrorResponse) => {
-        switch (e.status) {
-          case HttpStatusCode.PaymentRequired:
-            this.#router.navigate(['/schedule', event.id, 'buy']);
-            break;
-          case HttpStatusCode.Forbidden:
-            this.#dialog.open(this.signedForbiddenModal(), { width: '328px', autoFocus: false, data: { event } });
-            break;
+      retry({
+        delay: (response: HttpErrorResponse) => {
+          // this.schedule$.pipe(map(events => events.find(event => event.id === id!)), shareReplay(1))
+          switch (response.status) {
+            case HttpStatusCode.PaymentRequired:
+              return this.#dialog.open(EventBuyComponent, {
+                width: '360px',
+                panelClass: 'app-responsive-modal',
+                data: { type }
+              }).afterClosed().pipe(filter(Boolean), throwIfEmpty());
+            case HttpStatusCode.Forbidden:
+              this.#dialog.open(EventModalForbiddenComponent, { width: '328px', data: response });
+              break;
+          }
+
+          return throwError(() => response);
         }
-        return of(null);
       }),
-      tap(() => this.#loading$.next({ id: event.id, isLoading: false })),
-      takeUntilDestroyed(this.#destroyRef)
-    ).subscribe();
+
+      finalize(() => this.#loading$.next({ id, state: false })),
+      shareReplay(1)
+    );
+    result$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe();
+    return result$;
   }
 
-  signOut({ id, membersIds }: Event) {
-    this.#loading$.next({ id, isLoading: true });
-    this.#scheduleService.signOut(id).pipe(
-      withLatestFrom(this.#userService.user$.pipe(filter(Boolean))),
-      map(([, user]) => membersIds.splice(membersIds.indexOf(user.id), 1)),
+  signOut(event: Event) {
+    const isFreeSignOut = isFuture(sub(event.date, { hours: 10 }));
+    const confirmation$ = isFreeSignOut ? of(true) : this.#dialog.open(EventModalSignOutComponent, { width: '328px' }).afterClosed();
+
+    const result$ = confirmation$.pipe(
+      filter(Boolean),
+      tap(() => this.#loading$.next({ id: event.id, state: true })),
+      switchMap(() => this.#scheduleService.signOut(event.id)),
+      withLatestFrom(this.schedule$, this.#userService.user$.pipe(filter(Boolean))),
+      map(([, events, user]) => {
+        const e = events.find(({ id }) => event.id === id);
+        if (e) e.membersIds = e.membersIds.filter(id => id !== user.id);
+      }),
       catchError(() => of(null)),
-      tap(() => this.#loading$.next({ id, isLoading: false })),
-      takeUntilDestroyed(this.#destroyRef)
-    ).subscribe();
+      tap(() => this.#loading$.next({ id: event.id, state: false })),
+      shareReplay(1)
+    );
+    result$.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe();
+    return result$;
   }
 
-  create() {
-    this.#dialog.open(ScheduleEventCreateComponent, { width: '800px', autoFocus: false });
+  create(dstart?: Date) {
+    const modal = this.#dialog.open(ScheduleEventCreateComponent, {
+      panelClass: 'app-responsive-modal',
+      backdropClass: ['app-responsive-backdrop'],
+      width: '650px',
+      data: { dstart }
+    });
+
+    modal.afterClosed().pipe(filter(Boolean), takeUntilDestroyed(this.#destroyRef)).subscribe(() => {
+      this.scheduleRefresh$.next();
+    });
   }
 }

@@ -1,0 +1,46 @@
+<mat-toolbar>
+  <button mat-icon-button mat-dialog-close class="app-responsive-modal-back">
+    <mat-icon>arrow_back</mat-icon>
+  </button>
+  <div>
+    <div class="mat-title-medium">
+      <span>Приобретите абонемент</span>
+      <div class="mat-body-medium app-neutral-color">
+        <span>У вас нет подходящего абонемента</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-flex-grow"></div>
+  <button mat-icon-button mat-dialog-close class="app-responsive-modal-close">
+    <mat-icon>close</mat-icon>
+  </button>
+</mat-toolbar>
+
+<div class="app-responsive-modal-container">
+  <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(95px, 1fr)); gap: 16px; margin: 16px 0">
+    @for (subscription of suitableSubscriptions$  | async; track subscription.id) {
+      <div class="mat-body-medium app-flex app-align-items-center" style="flex-direction: column; gap: 4px; ">
+        <button
+          mat-icon-button
+          class="app-flex app-align-items-center app-justify-content-center"
+          style="border-radius: 16px; width: 40px; height: 40px; background: var(--sys-surface-dim); --app-icon-size: 24px"
+          (click)="selectedSubscription.setValue(subscription)"
+        >
+          <mat-icon>{{ subscription.icon }}</mat-icon>
+        </button>
+        <div>{{ subscription.title }}</div>
+        <!--        <button mat-flat-button>{{ subscription.price }} ₽</button>-->
+      </div>
+    }
+  </div>
+  <div class="app-responsive-modal-footer">
+    @if (selectedSubscription.value) {
+      <span style="align-self: center">{{ selectedSubscription.value.price }} ₽</span>
+    }
+
+    <div class="app-flex-grow"></div>
+    <button mat-button mat-dialog-close>Отмена</button>
+    <button mat-button (click)="submit()" [disabled]="!selectedSubscription.value">Оплатить</button>
+  </div>
+</div>

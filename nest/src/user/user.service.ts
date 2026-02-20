@@ -3,24 +3,27 @@ import { User } from './model/user';
 import { NotificationService } from '../notification/notification.service';
 import { UserRepository } from '../prisma/repo/user.repository';
 import { UserSubscription } from '../subscription/model/user-subscription';
-import { SubscriptionRepository } from '../prisma/repo/subscription.repository';
-import { ScheduleRepository } from '../prisma/repo/schedule.repository';
+import { WelcomeNotification } from '../notification/notification-types/welcome-notification';
+import { UserSubscriptionRepository } from '../prisma/repo/user-subscription.repository';
+import { Event } from '../schedule/model/event';
+import { EventRepository } from '../prisma/repo/event.repository';
+import { UserPatch } from './model/user-patch';
 
 @Injectable()
 export class UserService {
   constructor(
     private readonly notificationService: NotificationService,
     private readonly repo: UserRepository,
-    private readonly scheduleRepo: ScheduleRepository,
-    private readonly subscriptionRepo: SubscriptionRepository,
+    private readonly eventRepo: EventRepository,
+    private readonly userSubscriptionRepo: UserSubscriptionRepository,
   ) {}
 
-  async findById(id: string) {
-    return this.repo.findUnique({ id });
+  async findById(id: User['id'], instance: typeof User = User): Promise<User> {
+    return this.repo.findUnique({ id }, instance);
   }
 
-  async findByPhone(phone: string) {
-    return this.repo.findUnique({ phone });
+  async findByPhone(phone: string, instance: typeof User = User): Promise<User> {
+    return this.repo.findUnique({ phone }, instance);
   }
 
   async findCoaches(): Promise<User[]> {
@@ -28,21 +31,24 @@ export class UserService {
   }
 
   async findUserSubscriptions(userId: User['id']): Promise<UserSubscription[]> {
-    return this.subscriptionRepo.findManyUserSubscription({ userId });
+    return this.userSubscriptionRepo.findMany({ userId });
   }
 
-  async create(phone: string) {
+  async findUserEvents(userId: User['id']): Promise<Event[]> {
+    return this.eventRepo.findMany({ members: { some: { id: userId } } }, { date: 'desc' });
+  }
+
+  async create(phone: string): Promise<User> {
     const user = await this.repo.create({ phone });
-    this.notificationService.pushWelcome(user.id);
+    await this.notificationService.push(new WelcomeNotification(user.id));
     return user;
   }
 
-  async update(payload: Partial<User> & Pick<User, 'id'>): Promise<User> {
-    const { id, skill, ...data } = payload;
-
-    return this.repo.update(id, {
-      ...(skill ? { skill: { connect: { alias: skill.alias } } } : {}),
-      ...data,
-    });
+  async update(id: User['id'], { skill, ...payload }: UserPatch): Promise<void> {
+    const data = {
+      ...(skill ? { skill: { connect: { id: skill?.id } } } : {}),
+      ...payload,
+    };
+    await this.repo.update(data, { id });
   }
 }

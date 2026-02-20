@@ -9,7 +9,8 @@ export const notifications: Notification[] = [
     icon: 'free_cancellation',
     unread: false,
     date: new Date(),
-    routerLink: 'schedule/5611482a2b986',
+    routerLink: '/schedule/5611482a2b986',
+    priority: 'high',
   },
   {
     id: '6445663b-efcf-4cff-9083-c428619d6096',
@@ -19,7 +20,8 @@ export const notifications: Notification[] = [
     icon: 'receipt',
     unread: false,
     date: new Date(),
-    routerLink: ['', { outlets: { modal: ['profile', 'me'] } }],
+    routerLink: ['/', { outlets: { modal: ['profile', 'me'] } }],
+    priority: 'low',
   },
   {
     id: 'be48d7cf-a169-463b-bbcc-dc417ed5782c',
@@ -29,7 +31,8 @@ export const notifications: Notification[] = [
     icon: 'receipt',
     unread: false,
     date: new Date(),
-    routerLink: ['', { outlets: { modal: ['profile', 'me'] } }],
+    routerLink: ['/', { outlets: { modal: ['profile', 'me'] } }],
+    priority: 'low',
   },
   {
     id: '50a922b9-b458-4fd9-ae14-59ffaf416a51',
@@ -39,7 +42,8 @@ export const notifications: Notification[] = [
     icon: 'swap_horiz',
     unread: false,
     date: new Date(),
-    routerLink: 'schedule/5611482a2b986',
+    routerLink: '/schedule/5611482a2b986',
+    priority: 'high',
   },
   {
     id: '56bde672-9c1c-4d3d-b6c2-efc05d6e060b',
@@ -49,6 +53,7 @@ export const notifications: Notification[] = [
     icon: 'edit_calendar',
     unread: false,
     date: new Date(),
-    routerLink: 'schedule/5611482a2b986',
+    routerLink: '/schedule/5611482a2b986',
+    priority: 'high',
   },
 ];

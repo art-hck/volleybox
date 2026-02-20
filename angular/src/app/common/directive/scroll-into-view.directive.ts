@@ -19,8 +19,9 @@ export class ScrollIntoViewDirective {
         const scrollParent = this.#getScrollParent(this.el.nativeElement);
         const containerRect = scrollParent?.getBoundingClientRect();
         const elRect = this.el.nativeElement.getBoundingClientRect();
+        const offset = parseInt(getComputedStyle(this.el.nativeElement).top) || 0;
         if (containerRect && containerRect.height < elRect.top - containerRect.top) {
-          scrollParent?.scroll({ top: elRect.top, behavior: untracked(() => this.behavior()) });
+          scrollParent?.scroll({ top: elRect.top - offset - containerRect.top, behavior: untracked(() => this.behavior()) });
         }
 
         this.scrollIntoView.emit();
@@ -29,14 +30,7 @@ export class ScrollIntoViewDirective {
   }
 
   #getScrollParent(el: HTMLElement | null): HTMLElement | null {
-    if (el === null) {
-      return null;
-    }
-
-    if (el.scrollHeight > el.clientHeight) {
-      return el;
-    } else {
-      return this.#getScrollParent(el.parentElement);
-    }
+    if (el === null) return null;
+    return el.scrollHeight > el.clientHeight ? el : this.#getScrollParent(el.parentElement);
   }
 }

@@ -1,4 +1,4 @@
-import { afterNextRender, inject, Injectable } from '@angular/core';
+import { afterNextRender, DestroyRef, inject, Injectable } from '@angular/core';
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { RenewBody, SendCodeBody, SignInBody } from '@nest/src/auth/model/http-requests';
 import { delayWhen, filter, map, Observable, Subject, tap } from 'rxjs';
@@ -21,7 +21,8 @@ export class AuthService {
   readonly #ws = inject(WsService);
   readonly #storage = inject(LocalstorageService);
   readonly #notificationService = inject(NotificationService);
-  readonly #token$ = this.#storage.listen('token').pipe(takeUntilDestroyed());
+  readonly #destroyRef = inject(DestroyRef);
+  readonly #token$ = this.#storage.listen('token');
 
   readonly isSignedIn$ = this.#token$.pipe(map(Boolean));
   readonly cancelAuth$ = new Subject<void>();
@@ -32,6 +33,7 @@ export class AuthService {
         tap(() => this.#ws.disconnect()),
         filter(Boolean),
         delayWhen(() => this.#notificationService.getNotifications()),
+        takeUntilDestroyed(this.#destroyRef)
       ).subscribe(token => this.#ws.connect(token));
     });
   }
@@ -56,7 +58,7 @@ export class AuthService {
     return isPast((jwtDecode(token).exp ?? 0) * 1000);
   }
 
-  signOut() {
+  signOut(): void {
     this.#clearTokens();
   }
 
@@ -66,12 +68,12 @@ export class AuthService {
     return { token, refresh_token };
   }
 
-  #saveTokens(token: string, refresh_token: string) {
+  #saveTokens(token: string, refresh_token: string): void {
     this.#storage.setItem('token', token);
     this.#storage.setItem('refresh_token', refresh_token);
   }
 
-  #clearTokens() {
+  #clearTokens(): void {
     this.#storage.removeItem('token');
     this.#storage.removeItem('refresh_token');
   }

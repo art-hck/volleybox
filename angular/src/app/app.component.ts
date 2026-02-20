@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, effect, inject, PLATFORM_ID, TemplateRef, viewChild } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
+import { ChangeDetectionStrategy, Component, effect, inject, PLATFORM_ID, TemplateRef, viewChild, } from '@angular/core';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { SwPush, SwUpdate } from '@angular/service-worker';
-import { filter, from, fromEvent, switchMap, take, tap } from 'rxjs';
+import { catchError, filter, fromEvent, map, NEVER, of, switchMap, take, tap, } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CommonModule, isPlatformBrowser, Location } from '@angular/common';
 import { IS_INITIAL_ROUTING } from './common/token/previous-route.token';
@@ -18,14 +18,19 @@ import { ToolbarComponent } from './common/component/toolbar/toolbar.component';
 import { MatSidenav } from '@angular/material/sidenav';
 import { OutletsService } from './common/service/outlets.service';
 import { UserNamePipe } from './common/pipe/user-name.pipe';
+import { SwipeDirective } from './common/directive/swipe.directive';
+import { fromPromise } from 'rxjs/internal/observable/innerFrom';
+import { NotificationService } from './common/service/notification.service';
+import { UserService } from './common/service/user.service';
+import metaTags from '../../public/meta.json';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, MatModule, RouterModule, ToolbarComponent],
+  imports: [CommonModule, MatModule, RouterModule, ToolbarComponent, SwipeDirective],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
   readonly newReleaseTpl = viewChild.required<TemplateRef<void>>('newReleaseTpl');
@@ -35,68 +40,96 @@ export class AppComponent {
   readonly snackBar = inject(MatSnackBar);
   readonly router = inject(Router);
   readonly location = inject(Location);
-  readonly platformID = inject(PLATFORM_ID);
   readonly loadingBarService = inject(LoadingBarService);
   readonly outletsService = inject(OutletsService);
   readonly userNamePipe = new UserNamePipe();
+  readonly #cookieService = inject(CookieService);
+  readonly #notificationService = inject(NotificationService);
 
   readonly isPlatformBrowser = isPlatformBrowser;
 
   constructor() {
-    this.#initServiceWorker(inject(SwUpdate), inject(SwPush), inject(CookieService));
-    this.#addMetaTags(inject(Meta));
+    if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      this.#initInstallAppPrompt(); // Popover установить как приложение
+      this.#initSwPush(inject(SwPush), inject(UserService)); // Инициализация push уведомлений
+      this.#initSwUpdate(inject(SwUpdate)); // Popover установить как приложение
+      this.#readNotifications(inject(ActivatedRoute)); // Прочесть уведомления на основе queryParam markNotificationAsRead
+    }
 
-    inject(WsService).listen('signToEvent')
-      .subscribe(({ user }) => this.snackBar.open(`${this.userNamePipe.transform(user)} только что записался на тренировку!`, '', { duration: 2000 }));
+    inject(Meta).addTags(metaTags);
+
+
+    inject(WsService).listen('signToEvent').subscribe(({ user }) => {
+      this.snackBar.open(`${this.userNamePipe.transform(user)} только что записался на тренировку!`, '', { duration: 2000 });
+    });
 
     inject(IS_INITIAL_ROUTING);
-    effect(() => {
-      this.outletsService.registerSidenav('left', this.leftSidebar());
-      this.outletsService.registerSidenav('right', this.rightSidebar());
-    });
+    effect(() => this.outletsService.registerSidenav('right', this.rightSidebar()));
+    effect(() => this.outletsService.registerSidenav('left', this.leftSidebar()));
   }
 
-  #addMetaTags(meta: Meta) {
-    meta.addTags([
-      {
-        name: 'description',
-        content: 'Стоимость пробной тренировки - XXX руб. Стоимость абонемента - от XXX руб/мес. Дарим скидку X% всем новым ученикам на первый месяц тренировок!'
-      },
-      {
-        name: 'keywords',
-        content: 'школа волейбола, секция волейбола,тренировка по волейболу, тренер по волейболу, записаться на тренировку по волейболу'
-      },
-    ]);
+  #readNotifications(route: ActivatedRoute): void {
+    route.queryParamMap.pipe(
+      map((param) => param.get('markNotificationAsRead')),
+      filter(Boolean),
+      switchMap(id => this.#notificationService.readNotification(id)),
+    ).subscribe(() => this.router.navigate([], {
+        queryParams: { markNotificationAsRead: null },
+        replaceUrl: true,
+        queryParamsHandling: 'merge',
+      }),
+    );
   }
 
-  #initServiceWorker(swUpdate: SwUpdate, swPush: SwPush, cookie: CookieService) {
-    // this.sw.versionUpdates.pipe(filter(e => e.type === 'VERSION_READY'), takeUntilDestroyed()).subscribe(() => {
-    //   this.snackBar.open('Доступна новая версия!', 'Обновить', { verticalPosition: "top" })
-    //     .onAction().subscribe(() => location?.reload());
-    // });
-    if (isPlatformBrowser(this.platformID) && swPush.isEnabled) {
-      from(swUpdate.checkForUpdate()).pipe(
-        filter(Boolean),
+  #initSwUpdate(swUpdate: SwUpdate): void {
+    if (swUpdate.isEnabled) {
+      // const update$ = from(swUpdate.checkForUpdate()).pipe(filter(Boolean));
+      const update$ = swUpdate.versionUpdates.pipe(filter((e) => e.type === 'VERSION_READY'));
+      update$.pipe(
         switchMap(() => {
-          const snackBarRef = this.snackBar.openFromTemplate(this.newReleaseTpl(), { verticalPosition: "top" });
+          const snackBarRef = this.snackBar.openFromTemplate(this.newReleaseTpl(), { verticalPosition: 'top' },);
           snackBarRef.instance.context['snackbarRef'] = snackBarRef;
           return snackBarRef.afterDismissed();
         }),
-        takeUntilDestroyed()
+        filter(Boolean),
+        takeUntilDestroyed(),
       ).subscribe(() => window.location.reload());
-
-      swPush.requestSubscription({ serverPublicKey: environment.webpush.serverPublicKey }).catch(() => null);
-
-      fromEvent<BeforeInstallPromptEvent>(window, 'beforeinstallprompt').pipe(
-        take(1),
-        filter(() => 'ontouchstart' in window) || (navigator.maxTouchPoints > 0),
-        filter(() => cookie.getCookie('skipBeforeInstallPrompt') !== '1'),
-        tap(() => cookie.setCookie('skipBeforeInstallPrompt', '1', add(new Date(), { days: 1 })))
-      ).subscribe(event => {
-        const snackBarRef = this.snackBar.openFromTemplate(this.installAppTpl(), { verticalPosition: "top" });
-        snackBarRef.instance.context['snackbarRef'] = snackBarRef;
-        snackBarRef.instance.context['event'] = event;
-      });
     }
+  }
+
+  #initSwPush(swPush: SwPush, userService: UserService): void {
+    if (swPush.isEnabled /*&& inject(BreakpointObserver).isMatched('(display-mode: standalone)')*/) {
+      swPush.subscription.pipe(
+        switchMap((data) => data ? of(data) : fromPromise(swPush.requestSubscription(environment.webpush))),
+        switchMap((data) => userService.user$.pipe(
+            filter(Boolean),
+            filter((user) => {
+              const key = data.toJSON().keys?.['auth'];
+              const localKey = this.#cookieService.getCookie('PushSubscriptionKey' + user.id,);
+              if (!!key && localKey !== key) this.#cookieService.setCookie('PushSubscriptionKey' + user.id, key, add(new Date(), { years: 10 }),);
+              return !!key && localKey !== key;
+            }),
+            switchMap(() => this.#notificationService.webPushLink(data)),
+          ),
+        ),
+        catchError(() => {
+          this.#cookieService.deleteCookie('PushSubscriptionKey');
+          return NEVER;
+        }),
+      ).subscribe();
+    }
+  }
+
+  #initInstallAppPrompt(): void {
+    fromEvent<BeforeInstallPromptEvent>(window, 'beforeinstallprompt').pipe(
+      take(1),
+      filter(() => 'ontouchstart' in window || navigator.maxTouchPoints > 0),
+      filter(() => this.#cookieService.getCookie('skipBeforeInstallPrompt') !== '1'),
+      tap(() => this.#cookieService.setCookie('skipBeforeInstallPrompt', '1', add(new Date(), { days: 1 })))
+    ).subscribe((event) => {
+      const snackBarRef = this.snackBar.openFromTemplate(this.installAppTpl(), { verticalPosition: 'top' });
+      snackBarRef.instance.context['snackbarRef'] = snackBarRef;
+      snackBarRef.instance.context['event'] = event;
+    });
   }
 }

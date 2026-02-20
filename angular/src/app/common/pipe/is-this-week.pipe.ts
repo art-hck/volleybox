@@ -3,12 +3,10 @@ import { isThisWeek } from 'date-fns';
 
 @Pipe({
   name: 'isThisWeek',
-  standalone: true
+  standalone: true,
 })
 export class IsThisWeekPipe implements PipeTransform {
-
   transform(value?: string | Date): boolean {
     return !!value && isThisWeek(value);
   }
-
 }

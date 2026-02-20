@@ -1,0 +1,30 @@
+<div class="app-event-carousel-container">
+  <div class="app-event-carousel-backdrop" aria-hidden="true" (click)="backdropClick.emit()"></div>
+  <div class="prev app-if-desktop">
+    <button mat-icon-button (click)="scrollTo(currentIndex === 0 ? imageEls().length - 1 : currentIndex - 1);">
+      <mat-icon>arrow_back_ios_new</mat-icon>
+    </button>
+  </div>
+  <div
+    class="app-event-carousel"
+    #carousel
+    (appSwipe)="scrollTo($event ? currentIndex + ($event === 'right' ? 1 : -1) : undefined)"
+    (scrollend)="listenScroll && scrollTo()"
+  >
+    @for (src of content(); track $index) {
+      <img #image [src]="src" alt=""/>
+    }
+  </div>
+  <div class="indicator-container">
+    <div class="indicator">
+      @for (src of content(); track $index) {
+        <div (click)="scrollTo($index)" aria-hidden="true" [class.active]="$index === currentIndex"></div>
+      }
+    </div>
+  </div>
+  <div class="next app-if-desktop">
+    <button mat-icon-button (click)="scrollTo(currentIndex >= imageEls().length - 1 ? 0 : currentIndex + 1)">
+      <mat-icon>arrow_back_ios_new</mat-icon>
+    </button>
+  </div>
+</div>

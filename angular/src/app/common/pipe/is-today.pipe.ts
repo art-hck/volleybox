@@ -3,12 +3,10 @@ import { isToday } from 'date-fns';
 
 @Pipe({
   name: 'isToday',
-  standalone: true
+  standalone: true,
 })
 export class IsTodayPipe implements PipeTransform {
-
   transform(value?: string | Date): boolean {
     return !!value && isToday(value);
   }
-
 }

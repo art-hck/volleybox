@@ -6,12 +6,13 @@ mat-sidenav {
   & ~ &-content {
     transition-duration: 400ms;
     transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
-    transition-property: transform, margin-left, margin-right, height;
-    will-change: height, transform, margin-left, margin-right;
+    transition-property: transform, height;
+    will-change: transform, height;
+    transform-origin: top right;
   }
 
   &.mat-drawer-opened ~ &-content {
-    transform: scale(.95) translateX(3%) translateY(-3%);
-    height: 106%;
+    transform: scale(92%);
+    height: 108%;
   }
 }

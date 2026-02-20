@@ -3,10 +3,11 @@
 <mat-card appearance="raised" class="app-user-card">
   <mat-card-header>
     @if (user && user.avatar) {
-      <img matCardAvatar class="avatar" src="/volleyball-09.jpg" alt=""/>
+      <img matCardAvatar src="/volleyball-09.jpg" alt=""/>
     }
     @if (user && !user.avatar) {
-      <div matCardAvatar class="mat-title-medium app-flex app-align-items-center app-justify-content-center" [style.background-color]="user.id | stringToColor">
+      <div matCardAvatar class="mat-title-medium app-flex app-align-items-center app-justify-content-center"
+           [style.background-color]="user.id | stringToColor">
         {{ (user | username | abbreviation | uppercase) }}
       </div>
     }
@@ -16,17 +17,21 @@
       @if (user) {
         <span>{{ (user.gameRoles | gameRoleName)?.join(', ') }}</span>
 
+        <!-- @TODO: доделать awards -->
         <div class="app-user-awards">
           <mat-icon matTooltip="2 место в турнире 10.04.2024">military_tech</mat-icon>
           <mat-icon matTooltip="Первое место в 4 лиге ЛВЛ 2022">emoji_events</mat-icon>
           <mat-icon matTooltip="Респект за боевой настрой от Черемисина О.">favorite</mat-icon>
-<!--          <mat-icon>stars</mat-icon>-->
+          <!--          <mat-icon>workspace_premium</mat-icon>-->
+          <!--          <mat-icon>stars</mat-icon>-->
           <mat-icon matTooltip="Всегда в прервых рядах">rocket_launch</mat-icon>
           @let count = '9+';
-          <mat-icon class="more"><div class="mat-label-medium">{{ count }}</div></mat-icon>
+          <mat-icon class="more">
+            <div class="mat-label-medium">{{ count }}</div>
+          </mat-icon>
         </div>
       } @else {
-        <span>Вы сможете записываться на тренировки и многое другое!</span>
+        <span>Вы сможете записываться на занятия и многое другое!</span>
       }
     </mat-card-subtitle>
   </mat-card-header>

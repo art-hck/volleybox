@@ -1,0 +1,9 @@
+:host {
+  --mdc-text-button-container-shape: 6px;
+  --mat-text-button-state-layer-color: currentColor;
+  --mat-text-button-ripple-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+mat-card {
+  padding: 8px;
+}

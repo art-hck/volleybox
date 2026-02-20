@@ -1,6 +1,6 @@
-import { Event } from '../../schedule/model/event';
+import { EventType } from '../../schedule/model/event-type';
 
-export const eventTypes: Event['type'][] = [
+export const eventTypes: EventType[] = [
   {
     id: '5ef85332-bd29-41d9-93d6-8e7f827d9435',
     alias: 'group',

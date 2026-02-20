@@ -7,16 +7,7 @@ import { Notification } from '../../notification/model/notification';
 
 @Injectable()
 export class NotificationRepository {
-  constructor(private readonly db: PrismaService) {
-    (async () => {
-      // const foo = await this.findMany({
-      // OR: [{ expiredNotified: null }, { expiredNotified: false }],
-      // expired: { gte: new Date() },
-      // });
-      // console.log(foo);
-      // this.db.seed();
-    })();
-  }
+  constructor(private readonly db: PrismaService) {}
 
   async findUnique(where: Prisma.NotificationWhereUniqueInput): Promise<Notification> {
     const result = await this.db.notification.findUnique({ include: { user: true }, where });
@@ -31,6 +22,11 @@ export class NotificationRepository {
 
   async create(data: Prisma.NotificationCreateInput): Promise<Notification> {
     const result = await this.db.notification.create({ include: { user: true }, data });
+    return plainToInstance(Notification, this.db.sanitizeNulls(result), { excludeExtraneousValues: true });
+  }
+
+  async update(id: Notification['id'], data: Prisma.NotificationUpdateInput): Promise<Notification> {
+    const result = await this.db.notification.update({ include: { user: true }, data, where: { id } });
     return plainToInstance(Notification, this.db.sanitizeNulls(result), { excludeExtraneousValues: true });
   }
 }

@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { subDays } from 'date-fns';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class CookieService {
   readonly #platformId = inject(PLATFORM_ID);

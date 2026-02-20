@@ -1,4 +1,4 @@
-import { User } from '@nest/src/user/model/user';
+import { Me } from '@nest/src/user/model/user';
 import { Observable } from 'rxjs';
 
 export interface Menu {
@@ -8,9 +8,9 @@ export interface Menu {
   icon: string;
   getQueryParams?: () => any;
   hideOnDesktop?: boolean;
-  roles?: User['roles']
-  counter?: number
-  description?: string
-  asyncDescription?: Observable<string>
-  divider?: boolean
+  roles?: Me['roles'];
+  counter?: number;
+  description?: string;
+  asyncDescription?: Observable<string>;
+  divider?: boolean;
 }

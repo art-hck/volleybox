@@ -14,7 +14,6 @@ import { PhoneControlMatFieldControl } from './phone-control.mat-field';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: MatFormFieldControl, useExisting: PhoneControlComponent }]
 })
-
 export class PhoneControlComponent extends PhoneControlMatFieldControl {
   readonly autoTabInput = viewChildren(AutoTabInputDirective);
   readonly #fb = inject(FormBuilder);

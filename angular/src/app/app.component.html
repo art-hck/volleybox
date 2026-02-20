@@ -1,4 +1,4 @@
-@let progress = loadingBarService.value$ | async ;
+@let progress = loadingBarService.value$ | async;
 <mat-progress-bar class="app-primary" [value]="progress" [class.complete]="progress === 100"/>
 
 <mat-sidenav-container class="mat-drawer-transition" (backdropClick)="location.back()">
@@ -6,6 +6,7 @@
   <mat-sidenav
     #leftSidebar
     mode="over"
+    (appSwipe)="$event === 'right' && leftSidebar.close()"
     [autoFocus]="false"
     (closed)="router.navigate(['', { outlets: { sidebar: null } }], { replaceUrl: true, queryParamsHandling: 'preserve'})"
   >
@@ -23,6 +24,8 @@
     #rightSidebar
     mode="over"
     position="end"
+    (appSwipe)="$event === 'left' && rightSidebar.close()"
+    [autoFocus]="false"
     (closed)="router.navigate(['', { outlets: { sidenav: null } }], { replaceUrl: true, queryParamsHandling: 'preserve'})"
     [style.max-width.px]="360"
   >
@@ -37,7 +40,7 @@
       <span>Доступна новая версия!</span>
     </span>
     <span matSnackBarActions>
-      <button mat-button matSnackBarAction (click)="snackBarRef.dismiss()">Обновить</button>
+      <button mat-button matSnackBarAction (click)="snackBarRef.dismiss(true)">Обновить</button>
     </span>
   </div>
 

@@ -29,7 +29,7 @@ export class ThemeService {
     const meta = inject(Meta);
     effect(() => {
       document.documentElement.classList.toggle('app-dark', this.theme() === 'dark');
-      const primaryColor = this.#isBrowser ? getComputedStyle?.(document.documentElement).getPropertyValue('--sys-primary') : '';
+      const primaryColor = this.#isBrowser ? getComputedStyle?.(document.documentElement).getPropertyValue('--app-toolbar-primary-background-color') : '';
       meta.updateTag({ content: primaryColor, name: 'theme-color' }, 'name=theme-color');
     });
   }

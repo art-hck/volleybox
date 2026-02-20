@@ -1,0 +1,27 @@
+<form [formGroup]="form" cdkTrapFocus [cdkTrapFocusAutoCapture]="true">
+  <mat-card>
+    <mat-card-content>
+      <div class="mat-title-medium">Замена тренера</div>
+      <div class="app-flex" style="flex-direction: column; margin-top: 16px">
+        <mat-form-field appearance="outline">
+          <mat-label>Тренер</mat-label>
+          <mat-select formControlName="substitutionId">
+            @for (coach of coaches$ | async; track coach.id) {
+              <mat-option [value]="coach.id">{{ coach.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field class="app-flex-grow" appearance="outline">
+          <mat-label>Причина замены</mat-label>
+          <textarea matInput formControlName="description" cdkFocusInitial></textarea>
+        </mat-form-field>
+
+        <mat-checkbox formControlName="sendNotification">Разослать уведомление участникам</mat-checkbox>
+      </div>
+    </mat-card-content>
+    <mat-card-actions class="app-justify-content-flex-end" [style.gap.px]="8">
+      <button mat-button [mat-dialog-close]="false">Отмена</button>
+      <button mat-button [mat-dialog-close]="form.getRawValue()">Сменить тренера</button>
+    </mat-card-actions>
+  </mat-card>
+</form>

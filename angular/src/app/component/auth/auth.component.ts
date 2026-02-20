@@ -25,13 +25,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CodeControlComponent } from '../../common/component/code-control/code-control.component';
 import { MatDialogTemplateDirective } from '../../common/directive/mat-dialog-template.directive';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ObjectKeysPipe } from '../../common/pipe/object-keys.pipe';
 import { MatModule } from '../../common/module/mat.module';
 
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatModule, RouterModule, A11yModule, PhoneControlComponent, CodeControlComponent, MatDialogTemplateDirective, ObjectKeysPipe],
+  imports: [CommonModule, ReactiveFormsModule, MatModule, RouterModule, A11yModule, PhoneControlComponent, CodeControlComponent, MatDialogTemplateDirective],
   templateUrl: './auth.component.html',
   styleUrl: './auth.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -85,13 +84,13 @@ export default class AuthComponent {
       filter(Boolean),
       takeUntilDestroyed()
     ).subscribe(() => {
-      this.#matSnackBar.open('Успешная авторизация', '', { duration: 1000, verticalPosition: 'top' });
+      this.#matSnackBar.open('Успешная авторизация', '', { duration: 500, verticalPosition: 'top' });
       this.router.navigate(['', { outlets: { modal: null } }], { queryParamsHandling: 'preserve' });
     });
   }
 
 
-  sendCode() {
+  sendCode(): void {
     const phoneControl = this.form.controls.phone;
     const phoneEl = this.phoneInput();
     phoneControl.updateValueAndValidity();
@@ -115,7 +114,7 @@ export default class AuthComponent {
     });
   }
 
-  cancel() {
+  cancel(): void {
     this.authService.cancelAuth$.next();
     this.router.navigate(['', { outlets: { modal: null } }], { queryParamsHandling: 'preserve' });
   }

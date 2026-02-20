@@ -1,0 +1,67 @@
+<mat-card style="padding: 8px; --mdc-text-button-container-shape: 6px">
+  <mat-card-content>
+    @switch (error.type) {
+      @case ('Skill') {
+        <div class="mat-title-medium app-flex app-align-items-center app-error-color">
+          <mat-icon>warning</mat-icon>
+          <span>&nbsp; Доступ ограничен!</span>
+        </div>
+        <p class="mat-body-medium">
+          Для доступа на тренировку требуется <span class="app-bold">{{ error.data.skill.name | lowercase }}</span> уровень (или выше).
+        </p>
+        <p class="mat-body-medium">
+          <!--          Ваш текущий уровень: <span class="app-bold">{{ user?.skill?.name ?? 'на калибровке' | lowercase }}</span>.<br/>-->
+          Уровень определяет тренер по итогам тренировок.
+        </p>
+      }
+      @case ('Team') {
+        <div class="mat-title-medium app-flex app-align-items-center app-error-color">
+          <mat-icon>warning</mat-icon>
+          <span>&nbsp; Это командная тренировка</span>
+        </div>
+        <p class="mat-body-medium">Ранний доступ на тренировку возможен только для участников команды.</p>
+        <p class="mat-body-medium">
+          Общий доступ откроется <span class="app-bold">через {{ now | duration: (error.data.date | addToDate: { days: -1 }) }}</span>
+        </p>
+      }
+      @case ('Private') {
+        <div class="mat-title-medium app-flex app-align-items-center app-error-color">
+          <mat-icon>warning</mat-icon>
+          <span>&nbsp; Доступ ограничен!</span>
+        </div>
+        <p class="mat-body-medium">
+          Для доступа на данную тренировку необходимо связаться с организатором.
+        </p>
+      }
+      @case ('Gender') {
+        <div class="mat-title-medium app-flex app-align-items-center app-error-color">
+          <mat-icon>warning</mat-icon>
+          <span>&nbsp;
+            @switch (error.data.gender) {
+              @case ('male') {
+                Это мужская тренировка
+              }
+              @case ('female') {
+                Это женская тренировка
+              }
+            }
+          </span>
+        </div>
+        <p class="mat-body-medium">
+          Для доступа на тренировку свяжитесь с администратором
+        </p>
+
+      }
+    }
+  </mat-card-content>
+  <mat-card-actions class="app-justify-content-flex-end">
+    <a mat-icon-button color="primary">
+      <!--        <div class="app-flex app-align-items-center">-->
+      <mat-icon>telegram</mat-icon>
+      <!--          <span>&nbsp; Помощь</span>-->
+      <!--        </div>-->
+    </a>
+    <div class="app-flex-grow"></div>
+    <button mat-button mat-dialog-close>ОК</button>
+  </mat-card-actions>
+</mat-card>

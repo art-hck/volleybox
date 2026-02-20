@@ -1,12 +1,13 @@
 @let user = user$ | async;
+@let menu = menu$ | async;
 
 <mat-nav-list>
   <!-- User -->
   <app-sidebar-menu-user/>
 
   <!-- Menu items -->
-  @for (item of menu(); track $index) {
-    @if (!item.roles || user && hasRole(item.roles, user)) {
+  @for (item of menu; track $index) {
+    @if (user | hasRoles: item.roles) {
       <mat-list-item
         [routerLink]="item.link"
         [queryParams]="item.getQueryParams?.()"
